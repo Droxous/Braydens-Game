@@ -1,5 +1,5 @@
 // Builds one flying zone: ground, scenery, airport, landmarks and everything that moves.
-import { THREE, Kit, kitMat, rng, noise, clamp, lerp, smooth, TAU, canvasTex, glowSprite, glowTex, disposeTree, blob, hash2 } from '../util.js';
+import { THREE, Kit, kitMat, rng, noise, clamp, lerp, smooth, TAU, canvasTex, glowSprite, glowTex, disposeTree, blob, hash2, WX } from '../util.js';
 import { Terrain, SIZE } from './terrain.js';
 import { TREES } from './scenery.js';
 import { makeAirport } from './airport.js';
@@ -11,13 +11,13 @@ function buildingMat(U) {
   const m = new THREE.MeshLambertMaterial({ color: '#fff' }); m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aS;varying vec3 vL,vNn;varying vec2 vS;varying float vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vL=(position+vec3(0.,.5,0.))*sc;vNn=normal;vS=aS;').replace('#include <project_vertex>', '#include <project_vertex>\nvD=-mvPosition.z;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL,vNn;varying vec2 vS;varying float vD;uniform float uNight;uniform vec3 uSky;float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}vec3 gE;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL,vNn;varying vec2 vS;varying float vD;uniform float uNight,uWhite;uniform vec3 uSky;float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}vec3 gE;')
       .replace('#include <map_fragment>', `gE=vec3(0.);if(abs(vNn.y)<.5){float u=abs(vNn.x)>.5?vL.z:vL.x;float y=vL.y;vec2 cs=vS.y<.5?vec2(5.2,4.6):vS.y<1.5?vec2(3.6,4.2):vec2(9.,4.4);vec2 g=vec2(u,y)/cs;vec2 id=floor(g),f=fract(g);float aa=clamp(vD*.0011,.01,.5);
 vec2 lo=vS.y<.5?vec2(.24,.26):vS.y<1.5?vec2(.07,.08):vec2(.02,.3);float w=smoothstep(lo.x-aa,lo.x+aa,f.x)*smoothstep(lo.x-aa,lo.x+aa,1.-f.x)*smoothstep(lo.y-aa,lo.y+aa,f.y)*smoothstep(lo.y-aa*.5,lo.y+aa*.5,1.-f.y+.06);
 float far=smoothstep(900.,2600.,vD);float av=(1.-2.*lo.x)*(1.-2.*lo.y);w=mix(w,av,far);float r=hh(id+vS.x*91.+floor(vNn.x*2.+vNn.z*3.));vec3 gl=mix(vec3(.07,.13,.21),uSky*.72,.25+.55*r*(vS.y>.5?1.:.55));w*=step(5.,y);
 if(y<5.){w=step(.12,fract(u/7.))*step(1.,y)*.9;gl=vec3(.1,.13,.16);r=.9;}
 diffuseColor.rgb=mix(diffuseColor.rgb,gl,w);float on=mix(step(.52,r),.45,far);gE=mix(vec3(1.,.74,.36),mix(vec3(.75,.88,1.),vec3(1.,.5,.75),step(.93,r)),step(.8,r))*on*w*uNight*1.05;diffuseColor.rgb*=.74+.26*smoothstep(0.,34.,y);}
-else diffuseColor.rgb*=.82;`)
+else diffuseColor.rgb=mix(diffuseColor.rgb*.82,vec3(.9,.94,1.),uWhite);`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;');
   }; return m;
 }
@@ -52,7 +52,7 @@ export class World {
   building(x, z, w, h, d, col, { ry = 0, style = 0, y, solid = true } = {}) { const g = y ?? this.ground(x, z) - 2; this.bl.push([x, g, z, w, h, d, ry, col, style, this.r()]); if (solid) this.solid(x, z, w / 2, d / 2, h, { y0: g, ry }); }
   tower(x, z, w, h, d, col, o = {}) { const n = o.steps || 1; let y = o.y ?? this.ground(x, z) - 2; for (let i = 0; i < n; i++) { const k = 1 - i / n * (o.taper || .5), hh = h * (i ? .62 ** i : 1) / (1 + (n > 1 ? .62 : 0) + (n > 2 ? .38 : 0)); this.building(x, z, w * k, hh, d * k, col, { ...o, y }); y += hh; } return y; }
   finishBuildings() {
-    if (!this.bl.length) return; this.bu = { uNight: { value: 0 }, uSky: this.sky.u.mid }; const mat = buildingMat(this.bu), S = 1600, map = new Map(); for (const b of this.bl) { const k = Math.floor(b[0] / S) + ',' + Math.floor(b[2] / S); (map.get(k) || map.set(k, []).get(k)).push(b); }
+    if (!this.bl.length) return; this.bu = { uNight: { value: 0 }, uSky: this.sky.u.mid, uWhite: WX.white }; const mat = buildingMat(this.bu), S = 1600, map = new Map(); for (const b of this.bl) { const k = Math.floor(b[0] / S) + ',' + Math.floor(b[2] / S); (map.get(k) || map.set(k, []).get(k)).push(b); }
     for (const L of map.values()) { const g = new THREE.BoxGeometry(1, 1, 1), m = new THREE.InstancedMesh(g, mat, L.length), a = new Float32Array(L.length * 2); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 2)); L.forEach((b, i) => { m.setMatrixAt(i, _m.compose(_p.set(b[0], b[1] + b[4] / 2, b[2]), _q.setFromAxisAngle(UP, b[6]), _s.set(b[3], b[4], b[5]))); m.setColorAt(i, _c.set(b[7])); a[i * 2] = b[9]; a[i * 2 + 1] = b[8]; }); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); this.g.add(m); }
   }
   // sprinkle trees and rocks. test returns a probability 0..1

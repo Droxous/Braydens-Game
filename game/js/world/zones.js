@@ -154,7 +154,7 @@ Z({
 
 /* ===== 6. Himalaya ===== */
 Z({
-  id: 'everest', name: 'Mount Everest', place: 'Nepal', lat: 28, lon: 87, time: 'day', tint: '#6fa8dc', music: 'penta', sparkle: 1, noTrafficLow: true, sky: { day: { top: '#0f55bd', mid: '#4d9ee8', hor: '#dcecf8' } },
+  id: 'everest', cold: 1, name: 'Mount Everest', place: 'Nepal', lat: 28, lon: 87, time: 'day', tint: '#6fa8dc', music: 'penta', sparkle: 1, noTrafficLow: true, sky: { day: { top: '#0f55bd', mid: '#4d9ee8', hor: '#dcecf8' } },
   fact: 'Everest is the highest mountain on Earth. Planes fly at about the same height as its top!', water: { deep: '#1f8fa8', shallow: '#6fe0d8' }, airport: { x: 900, z: 3000, ry: .42, h: 160, color: '#ff8a1f', snow: true, blend: 700, park: ['atr', 'c130', 'crj', 'b737'] }, sites: [{ x: -1500, z: 700, r: 70, h: 470, blend: 420, trees: true }, { x: 1500, z: 300, r: 330, h: -9, blend: 420, trees: true }, { x: -300, z: -900, r: 120, h: 560, blend: 420, trees: true }],
   height(x, z) { const e = Math.hypot(x + 700, (z + 2700)), va = Math.abs(x - 500 + 400 * Math.sin(z / 1100)) + Math.max(0, -z - 300) * .9; const k = smooth(300, 1900, va); let h = 170 + fbm(x / 900, z / 900, 3) * 60 + k * (240 + 980 * Math.pow(ridge(x / 2300 + 4, z / 2300 + 2, 6, .52), 1.25)); const t = Math.max(0, 1 - e / 2500); h = Math.max(h, 0) + 1250 * Math.pow(t, 1.35) * (.72 + .45 * ridge(x / 900, z / 900, 4)); return h; },
   color(x, z, h, sl, o) { const n = noise(x / 170, z / 170) * 90; set(o, C.grass); mx(o, C.field5, .5 + noise(x / 300, z / 300)); mx(o, C.deep, smooth(180, 320, h)); mx(o, C.stone, smooth(330, 520, h + n)); mx(o, C.rock, smooth(.18, .34, sl) * .85); mx(o, C.dark, smooth(.4, .62, sl) * .6); mx(o, C.snow, smooth(470, 680, h + n) * smooth(.62, .4, sl)); mx(o, C.snow, smooth(900, 1200, h) * .7); if (h < 3) mx(o, hex('#b9c4b0'), 1); },
@@ -171,7 +171,7 @@ Z({
 
 /* ===== 7. North Pole ===== */
 Z({
-  id: 'northpole', name: 'North Pole', place: 'The Arctic', lat: 84, lon: -40, time: 'night', tint: '#35c3a0', music: 'bells', aurora: true, sparkle: 1.6, grain: .5, sky: { night: { hemiI: 1.35, sunI: 1.35, hemiG: '#50689f' } },
+  id: 'northpole', cold: 1, name: 'North Pole', place: 'The Arctic', lat: 84, lon: -40, time: 'night', tint: '#35c3a0', music: 'bells', aurora: true, sparkle: 1.6, grain: .5, sky: { night: { hemiI: 1.35, sunI: 1.35, hemiG: '#50689f' } },
   fact: 'In summer the sun never goes down here. In winter it is dark all day long!', water: { deep: '#0d4a72', shallow: '#4cc3d9', ice: 1 }, airport: { x: 900, z: 2600, ry: .42, h: 14, color: '#d7263d', snow: true, park: ['c130', 'b737', 'atr', 'crj'] }, sites: [{ x: -700, z: -900, r: 420, h: 18, blend: 300 }],
   height(x, z) { let v = isle(x, z, -200, 200, 4300, .5, 1500); let h = land(v, 95, 1.5, 30); h += v > 0 ? smooth(0, .3, v) * fbm(x / 600, z / 600, 3) * 26 : 0; h += 420 * Math.pow(smooth(2600, 4300, Math.hypot(x + 0, z - 1200) - (z > 0 ? 1200 : 0)) * smooth(-.05, .25, v), 1.4) * ridge(x / 1100, z / 1100, 5); return h; },
   color(x, z, h, sl, o) { set(o, C.snow); mx(o, C.blue, .22 + noise(x / 260, z / 260) * .4 + smooth(.12, .4, sl) * .6); mx(o, hex('#6f8fae'), smooth(.4, .6, sl) * .6); if (h < 1) set(o, hex('#7fc4dc')); },

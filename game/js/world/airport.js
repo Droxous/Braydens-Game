@@ -1,5 +1,5 @@
 // One airport per zone: runway, terminal, tower, lights and a few parked planes.
-import { THREE, Kit, canvasTex, glowTex, TAU, rng } from '../util.js';
+import { THREE, Kit, canvasTex, glowTex, TAU, rng, snowy } from '../util.js';
 import { PLANES, makePlane } from '../planes.js';
 import { save } from '../save.js';
 let rwTex;
@@ -11,8 +11,8 @@ function runwayTex() { return rwTex || (rwTex = canvasTex(256, 4096, (c, w, h) =
 export function makeAirport(w, A) {
   runwayTex().userData = { keep: true }; const g = new THREE.Group(); g.position.set(A.x, A.h, A.z); g.rotation.y = A.ry; w.g.add(g); const L = 900, W = 56, snow = A.snow, moon = A.moon;
   const flat = (geo, mat, y) => { const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), mat); m.position.y = y; m.receiveShadow = true; g.add(m); return m; }, po = n => ({ polygonOffset: true, polygonOffsetFactor: -n, polygonOffsetUnits: -n * 4 });
-  flat(new THREE.PlaneGeometry(W, L * 2), new THREE.MeshLambertMaterial({ map: runwayTex(), ...po(3) }), .55);
-  const tar = new THREE.MeshLambertMaterial({ color: snow ? '#7d858e' : moon ? '#6b6d74' : '#5b5e63', ...po(1) }), S = -1; // terminal side is -x
+  flat(new THREE.PlaneGeometry(W, L * 2), snowy(new THREE.MeshLambertMaterial({ map: runwayTex(), ...po(3) }), .5), .55);
+  const tar = snowy(new THREE.MeshLambertMaterial({ color: snow ? '#7d858e' : moon ? '#6b6d74' : '#5b5e63', ...po(1) }), .55), S = -1; // terminal side is -x
   flat(new THREE.PlaneGeometry(24, L * 1.7), tar, .4).position.x = S * 88; for (const z of [-L * .8, -L * .3, L * .3, L * .8]) { const m = flat(new THREE.PlaneGeometry(90, 24), tar, .4); m.position.set(S * 48, .4, z); } { const m = flat(new THREE.PlaneGeometry(105, 760), tar, .4); m.position.x = S * 150; }
   const line = new THREE.MeshLambertMaterial({ color: '#ffcf33', ...po(5) }); flat(new THREE.PlaneGeometry(.8, L * 1.66), line, .6).position.x = S * 88;
   const k = new Kit(), X = S * 215; // terminal

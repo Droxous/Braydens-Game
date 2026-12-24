@@ -122,7 +122,15 @@ export class Kit {
   }
   mesh(mat) { const m = new THREE.Mesh(this.geometry(), mat || kitMat()); m.castShadow = true; m.receiveShadow = true; return m; }
 }
-let _km; export const kitMat = () => _km || (_km = new THREE.MeshLambertMaterial({ vertexColors: true }));
+// weather that every surface shares: how wet, how snowy, how hard it rains, and where the puddles are
+export const WX = { wet: { value: 0 }, white: { value: 0 }, rain: { value: 0 }, pud: { value: null } };
+// lets snow settle on top of things and rain darken them
+export function snowy(m, k = 1) {
+  m.onBeforeCompile = s => { s.uniforms.uWet = WX.wet; s.uniforms.uWhite = WX.white; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 sn=objectNormal;\n#ifdef USE_INSTANCING\nsn=mat3(instanceMatrix)*sn;\n#endif\nvUp=normalize(mat3(modelMatrix)*sn).y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp;uniform float uWet,uWhite;').replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb*=1.-.2*uWet;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.94,1.),uWhite*${k.toFixed(2)}*smoothstep(.22,.72,vUp));`); };
+  m.customProgramCacheKey = () => 'snowy' + k; return m;
+}
+let _km; export const kitMat = () => _km || (_km = snowy(new THREE.MeshLambertMaterial({ vertexColors: true })));
 
 // lumpy sphere for rocks and tree tops
 export function blob(r, amp, seed, detail = 2) {
