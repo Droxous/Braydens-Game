@@ -1,0 +1,6 @@
+node_modules/
+desktop/dist/
+desktop/app/
+dist/
+*.log
+.DS_Store

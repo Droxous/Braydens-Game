@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sky Adventure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="claude:search" content="A 3D flying game for kids: 45 airliners, fighter jets, cargo planes, helicopters and silly flyers, 12 world zones from Hawaii to the Moon, easy touch, keyboard and controller flying.">
+<meta name="description" content="Fly airliners, fighter jets, helicopters and even a dragon all around the world.">
+<meta name="theme-color" content="#0b2a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sky Adventure">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="css/font.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+
+<main id="ui" data-scr="boot">
+  <section class="scr" id="title">
+    <div id="logo"></div>
+    <button class="btn big sun" id="b-play" data-focus><i data-i="play"></i><span>Play</span></button>
+    <div class="row">
+      <button class="btn white" id="b-t-stickers"><i data-i="book"></i><span>My stickers</span></button>
+      <button class="btn white" id="b-t-set"><i data-i="gear"></i><span>Grown-ups</span></button>
+    </div>
+  </section>
+
+  <section class="scr" id="hangar">
+    <header>
+      <button class="btn round white" id="b-h-back" aria-label="Back"><i data-i="back"></i></button>
+      <h1>Pick your plane</h1>
+      <div class="stars"><i data-i="star"></i><b class="starN">0</b></div>
+    </header>
+    <div class="card" id="pinfo">
+      <h2 id="p-name"></h2>
+      <p id="p-fact"></p>
+      <div class="bars">
+        <label>Speed<span><em id="s-spd"></em></span></label>
+        <label>Turning<span><em id="s-turn"></em></span></label>
+        <label>Size<span><em id="s-size"></em></span></label>
+      </div>
+      <button class="btn small sky" id="b-fact"><i data-i="speaker"></i><span>Read it to me</span></button>
+    </div>
+    <button class="btn round arrow l" id="b-prev" aria-label="Previous plane"><i data-i="back"></i></button>
+    <button class="btn round arrow r" id="b-next" aria-label="Next plane"><i data-i="next"></i></button>
+    <div id="hbot">
+      <div id="paints" aria-label="Paint colours"></div>
+      <div id="cats"></div>
+      <div class="hrow">
+        <div id="plist"></div>
+        <button class="btn big coral" id="b-fly"><span>Fly!</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr" id="map">
+    <header>
+      <button class="btn round white" id="b-m-back" aria-label="Back"><i data-i="back"></i></button>
+      <h1>Where to, Captain?</h1>
+      <div class="stars"><i data-i="star"></i><b class="starN">0</b></div>
+    </header>
+    <div id="mbot"><div id="zlist"></div>
+      <div class="hrow end"><div id="zinfo"><h2 id="z-name"></h2><p id="z-place"></p></div><button class="btn big coral" id="b-go"><span>Go!</span></button></div>
+    </div>
+  </section>
+
+  <section class="scr" id="load">
+    <div id="ticket">
+      <div id="t-img"></div>
+      <div id="t-body">
+        <small>Boarding pass</small>
+        <h2 id="t-name"></h2>
+        <p id="t-fact"></p>
+        <div id="t-foot"><div><small>Captain</small><b id="t-cap"></b></div><div><small>Plane</small><b id="t-plane"></b></div></div>
+        <div id="t-bar"><em></em><i data-i="plane"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr" id="hud">
+    <div id="stick"><div id="s-base"><div id="s-knob"><i data-i="plane"></i></div></div></div>
+    <div id="look"></div>
+    <div id="cockpit"></div>
+    <div id="arrow"><i data-i="point"></i><b></b></div>
+    <div id="htl">
+      <button class="btn round white" data-a="pause" aria-label="Pause"><i data-i="pause"></i><kbd>P</kbd></button>
+      <button class="btn round sun" data-a="games" aria-label="Games"><i data-i="trophy"></i><kbd>G</kbd></button>
+      <div class="stars"><i data-i="star"></i><b class="starN">0</b></div>
+    </div>
+    <div id="hmid"><div id="mission"><i></i><span></span><b></b></div><div id="hint"></div></div>
+    <div id="htr">
+      <canvas id="mini" width="300" height="300"></canvas>
+      <div class="tools">
+        <button class="btn round tiny white" data-a="camera" aria-label="Change view"><i data-i="camera"></i><kbd>C</kbd></button>
+        <button class="btn round tiny white" data-a="sky" id="b-sky" aria-label="Day or night"><i data-i="moon"></i><kbd>N</kbd></button>
+        <button class="btn round tiny white" data-a="buddies" id="b-bud" aria-label="Flying buddies"><i data-i="buddies"></i><kbd>V</kbd></button>
+      </div>
+    </div>
+    <div id="hbr">
+      <button class="act white" id="b-slow" aria-label="Slow down"><i data-i="slow"></i><span>Slow</span><kbd>Shift</kbd></button>
+      <button class="act white" id="b-smoke" data-a="smoke" aria-label="Smoke trail"><i data-i="smoke"></i><span>Smoke</span><kbd>X</kbd></button>
+      <button class="act sky" id="b-trick" data-a="trick" aria-label="Trick"><i data-i="trick"></i><span>Trick</span><kbd>R</kbd></button>
+      <button class="act sun" id="b-act" data-a="action" aria-label="Action"><i data-i="gift"></i><span>Gift</span><kbd>F</kbd></button>
+      <button class="act coral" id="b-boost" aria-label="Boost"><i data-i="boost"></i><span>Boost</span><kbd>Space</kbd></button>
+    </div>
+    <button class="btn mint" id="b-land" data-a="land"><i data-i="land"></i><span>Land for me</span><kbd>L</kbd></button>
+    <div id="gauges"><div><b id="g-spd">0</b><small>mph</small></div><div><b id="g-alt">0</b><small>feet up</small></div></div>
+    <div id="toast"></div>
+    <div id="found"><div class="stk"></div><div><small>New sticker!</small><h2></h2><p></p></div></div>
+    <div id="result"></div>
+    <div id="flash"></div>
+  </section>
+
+  <section class="modal" id="pause">
+    <div class="sheet">
+      <button class="btn big mint" id="b-resume" data-focus><i data-i="play"></i><span>Keep flying</span></button>
+      <h3>Play a game</h3>
+      <div class="tiles" id="games"></div>
+      <div class="tiles four">
+        <button class="tile" id="b-p-plane"><i data-i="plane"></i><span>Change plane</span></button>
+        <button class="tile" id="b-p-map"><i data-i="globe"></i><span>World map</span></button>
+        <button class="tile" id="b-p-stickers"><i data-i="book"></i><span>My stickers</span></button>
+        <button class="tile" id="b-p-set"><i data-i="gear"></i><span>Grown-ups</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="modal" id="stickers">
+    <div class="sheet wide">
+      <div class="mh"><h1>Captain's sticker book</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
+      <div id="book"></div>
+    </div>
+  </section>
+
+  <section class="modal" id="settings">
+    <div class="sheet">
+      <div class="mh"><h1>Grown-ups</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
+      <label class="field">Pilot's name<input id="i-name" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      <div id="toggles"></div>
+      <div class="field">Picture quality<div class="seg" id="qual"></div></div>
+      <div class="field" id="keys"><span>Keyboard</span><p>Arrows or WASD fly. <kbd>Space</kbd> boost. <kbd>Shift</kbd> slow. <kbd>F</kbd> action. <kbd>R</kbd> trick. <kbd>L</kbd> land. <kbd>C</kbd> view. <kbd>X</kbd> smoke. <kbd>N</kbd> day or night. <kbd>P</kbd> pause. A game controller works too.</p></div>
+      <div class="row spread"><button class="btn small white" id="b-full"><span>Full screen</span></button><button class="btn small white" id="b-reset"><span>Start over</span></button></div>
+    </div>
+  </section>
+
+  <div id="unlock"></div>
+  <div id="sorry"></div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
