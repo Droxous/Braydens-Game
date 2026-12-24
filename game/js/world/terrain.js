@@ -66,6 +66,7 @@ if(uGrid.x>0.&&tc.a>.35){vec2 r=vec2(vW.x*uGrid.z-vW.z*uGrid.w,vW.x*uGrid.w+vW.z
 if(uRoad.x>0.){vec4 rt=texture2D(roadT,q);if(rt.g<.36){float sd=(rt.r-.5)*96.,ad=abs(sd),w=uRoad.x,aa=.2+cd*.0024;float rd=1.-smoothstep(w-aa,w+aa,ad),sh=1.-smoothstep(w,w+9.+d2*5.,ad);
  gc=mix(gc,gc*.55+uRoadC*.4,sh*.7);vec3 as=uRoadC*(.8+d1*.42);float fd=1.-smoothstep(500.,2200.,cd);if(uRoad.y<.5){float e=smoothstep(w-1.9-aa,w-1.9+aa,ad)*(1.-smoothstep(w-.9-aa,w-.9+aa,ad));as=mix(as,uRoadE,e*fd*.9);}else{float r=exp(-pow((ad-w*.42)/1.7,2.));as*=1.-r*.2;as*=.82+.36*d2;}
  gc=mix(gc,as,rd);gRoad=max(gRoad,rd*.5*(1.-uRoad.y));}}
+gRoad*=mix(.14,1.,smoothstep(120.,1500.,cd));
 diffuseColor.rgb=gc;`)
         .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.62,.25)*gRoad*uNight*.42;');

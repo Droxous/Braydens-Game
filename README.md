@@ -1,11 +1,14 @@
 # Brayden's Sky Adventure
 
-A 3D flying game for kids. Pick from 45 aircraft and fly around 12 zones, from New York City to the Moon.
+A 3D game for kids: fly, drive and sail. Pick from 45 aircraft, 15 cars and 12 boats, and explore 15 maps, from New York City to Toy Land and the Moon.
 
 - **Planes:** airliners, fighter jets, big military planes, giant cargo planes, propeller planes, helicopters, and silly ones (a flying saucer, a dragon, Santa's sleigh)
-- **Zones:** Volcano Islands, New York City, Paris and London, Pyramid Desert, Giant Canyon, Mount Everest, North Pole, Tokyo and Mount Fuji, Sydney and the Outback, Animal Safari, Dinosaur Island, and the Moon
-- **Games:** ring races, balloon pop, and a delivery game in every zone, plus stickers for finding landmarks
-- **You can't crash.** Planes bounce off the ground, and a "Land for me" button lands for you.
+- **Cars:** race car, police car, fire truck, monster truck, school bus, ice cream truck, dump truck, tank, moon rover, a dinosaur car and more
+- **Boats:** speedboat, jet ski, pirate ship, cruise ship, submarine, hovercraft, a giant rubber duck and more
+- **Every map has a road and a boat route.** One button swaps between plane, car and boat on the spot. Cars float and boats grow wheels, so nobody gets stuck.
+- **Maps:** Volcano Islands, Super Speedway, Treasure Islands, Toy Land, New York City, Paris and London, Pyramid Desert, Giant Canyon, Mount Everest, North Pole, Tokyo and Mount Fuji, Sydney and the Outback, Animal Safari, Dinosaur Island, and the Moon
+- **Games:** races, balloon pop, and a delivery game on every map, plus stickers for finding landmarks
+- **You can't crash.** Everything bounces, and a "Land for me" button lands for you.
 
 ## Play
 
@@ -32,14 +35,17 @@ On an iPad, play from the Home Screen icon and not the browser's full-screen mod
 | | Touch | Keyboard | Gamepad |
 |---|---|---|---|
 | Steer | Slide the stick | Arrow keys or WASD | Left stick |
-| Go / boost | Boost | Space | A or right trigger |
-| Slow down | Slow | Shift | Left trigger |
+| Turbo | Turbo | Space | A or right trigger |
+| Slow down, back up | Slow / Back | Shift | Left trigger |
 | Trick | Trick | R | X |
-| Special (fireworks, gifts, water) | Yellow button | F | B |
-| Smoke | Smoke | X | Left bumper |
+| Special (fireworks, siren, cannon, gifts) | Yellow button | F | B |
+| Swap plane, car, boat | Green button | V | Left bumper |
+| Smoke | Menu → Smoke | X | |
 | Land for me | Land for me | L | Right bumper |
-| Camera, day/night, buddies | Small buttons under the map | C, N, V | Y (camera) |
-| Pause, games | Top left | P, G | Start |
+| Camera | Camera button | C | Y |
+| Day/night, buddies | Menu | N, B | |
+| Menu, games | Menu (top left) | Esc | Start |
+| Main menu | Menu → Main menu | H | |
 
 The pilot's name, sound and picture quality are under **Grown-ups**.
 

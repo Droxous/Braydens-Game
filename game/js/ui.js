@@ -11,7 +11,7 @@ import { input } from './input.js';
 export const $ = s => document.querySelector(s); const $$ = s => [...document.querySelectorAll(s)];
 const ACT = { gift: ['gift', 'Gift'], rocket: ['rocket', 'Fireworks'], star: ['star', 'Star'], party: ['party', 'Party'], water: ['water', 'Water'], beam: ['beam', 'Beam'], fire: ['fire', 'Fire'], siren: ['siren', 'Siren'], horn: ['horn', 'Honk'], spray: ['water', 'Spray'], cannon: ['cannon', 'Cannon'], quack: ['duck', 'Quack'] };
 const WORD = { air: 'plane', car: 'car', boat: 'boat' };
-const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // iPads close a page's full-screen mode on any downward swipe, and flying is all swipes. So there the game never uses it:
 // opened from a Home Screen icon it fills the screen anyway, and swiping can't close it.
 const IPAD = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), HOMEAPP = navigator.standalone === true || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
