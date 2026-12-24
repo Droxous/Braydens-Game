@@ -212,7 +212,7 @@ export function cockpit(F, z, len, lo = 112, hi = 178, panes = 3, slant = .35) {
   for (let i = 0; i < panes; i++) { const a = lo + i * st + .9, b = lo + (i + 1) * st - .9, za = z + (panes - 1 - i) * len * slant, k = i === 0 ? .8 : 1; glassQuad(F, [[za - len * .02, a], [za + len * k, a + 1], [za + len * k * .96, b], [za + len * .08, b]]); F.poly('rgba(140,195,240,.4)', [[za + len * .16, a + st * .5], [za + len * k * .86, a + st * .5], [za + len * k * .86, b - st * .14], [za + len * .2, b - st * .14]]); }
 }
 export function airline(F, o) {
-  const { c, X, A, pal, L } = F, a = pal.accent, b2 = pal.accent2 || shade(a, .35), st = o.style || 'swoosh', base = pal.base;
+  const { c, X, A, pal, L } = F, full = o.style === 'full', a = full && pal.repaint ? pal.base : pal.accent, b2 = full && pal.repaint ? pal.accent : pal.accent2 || shade(a, .35), st = o.style || 'swoosh', base = pal.base;
   F.fill(base); const rows = o.rows || [96];
   F.fill(pal.belly || '#b9c1ca', 0, 48);
   if (st === 'cheat') { F.fill(a, 84, 108); F.fill(b2, 78, 82); F.fill(b2, 110, 113); }
@@ -227,7 +227,7 @@ export function airline(F, o) {
     for (const r of rows) { const rr = Array.isArray(r) ? r : [r, z0, z1]; for (let z = rr[1]; z < rr[2]; z += gap) { if (doors.some(d => Math.abs(d + gap * .5 - z) < gap * 1.3)) continue; c.fillStyle = '#17263a'; c.beginPath(); c.roundRect(X(z), A(rr[0]) - wh / 2, ww, wh, ww * .4); c.fill(); } }
     c.strokeStyle = 'rgba(40,55,75,.75)'; c.lineWidth = 2; for (const d of doors) for (const r of rows) { const q = Array.isArray(r) ? r : [r, 0, L]; if (d < q[1] - gap * 3 || d > q[2] + gap * 3) continue; c.strokeRect(X(d), A(q[0] - 11), gap * F.px * 1.25, A(18)); }
   });
-  if (o.title !== false) F.text(`${F.name} AIR`, o.tz || L * .3, o.ta || 124, o.ts || L * .062, st === 'full' ? '#fff' : (o.tc || a));
+  if (o.title !== false) F.text(`${F.name} AIR`, o.tz || L * .3, o.ta || 124, o.ts || L * .062, full ? (pal.repaint ? pal.accent : '#fff') : (o.tc || a));
   if (o.nose) F.fill(o.nose, 0, 180, 0, L * .012);
 }
 export function military(F, o = {}) {

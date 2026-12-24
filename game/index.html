@@ -51,12 +51,21 @@
     <button class="btn round arrow l" id="b-prev" aria-label="Previous"><i data-i="back"></i></button>
     <button class="btn round arrow r" id="b-next" aria-label="Next"><i data-i="next"></i></button>
     <div id="hbot">
-      <div id="paints" aria-label="Paint colours"></div>
+      <button class="btn grape" id="b-paint"><i data-i="brush"></i><span>Paint shop</span></button>
       <div id="cats"></div>
       <div class="hrow">
         <div id="plist"></div>
         <button class="btn big coral" id="b-fly"><span>Fly!</span></button>
       </div>
+    </div>
+    <div id="shop">
+      <div class="sbar">
+        <button class="btn grape" id="b-dice" aria-label="Surprise me"><i data-i="dice"></i><span>Surprise!</span></button>
+        <button class="btn sky" id="b-wash" aria-label="Wash it off"><i data-i="water"></i><span>Wash</span></button>
+        <div id="stabs"></div>
+        <button class="btn mint" id="b-done"><i data-i="check"></i><span>Done</span></button>
+      </div>
+      <div id="srows"></div>
     </div>
   </section>
 
@@ -124,6 +133,7 @@
       <div class="tiles" id="games"></div>
       <div class="tiles six">
         <button class="tile" id="b-p-plane"><i data-i="plane"></i><span>Change plane</span></button>
+        <button class="tile" id="b-p-paint"><i data-i="brush"></i><span>Paint shop</span></button>
         <button class="tile" id="b-p-map"><i data-i="globe"></i><span>World map</span></button>
         <button class="tile" id="b-p-stickers"><i data-i="book"></i><span>Stickers</span></button>
         <button class="tile" data-tg="sky"><i data-i="moon"></i><span>Night</span></button>

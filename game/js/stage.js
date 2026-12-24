@@ -1,5 +1,5 @@
 // The two show-off scenes: the hangar turntable and the spinning globe.
-import { THREE, Kit, canvasTex, glowTex, glowSprite, noise, fbm, rng, clamp, damp, lerp, wrapAngle, TAU } from './util.js';
+import { THREE, disposeTree, Kit, canvasTex, glowTex, glowSprite, noise, fbm, rng, clamp, damp, lerp, wrapAngle, TAU } from './util.js';
 import { LAND } from './earthdata.js';
 import { makePlane, planeById } from './planes.js';
 import { ZONES } from './world/zones.js';
@@ -29,7 +29,7 @@ export class Globe {
     this.pins = ZONES.filter(z => z.id !== 'moon').map(z => { const k = new Kit().lathe([[.001, 0], [.012, .055], [.03, .095], [.034, .12], [.024, .146], [.001, .156]], z.tint, 0, 0, 0, 14).ball(.0165, '#fff', 0, .12, .0, 1.25, 1, 1.25, 10); const m = k.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3 })), p = ll(z.lat, z.lon); m.position.copy(p); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p); m.userData.z = z.id; this.g.add(m); return m; });
     this.orb = new THREE.Group(); s.add(this.orb); this.ry = 0; this.rx = .2; this.tx = 0; this.t = 0; this.mz = 0; this.drag = 0;
   }
-  setPlane(def) { this.orb.clear(); const p = makePlane(def, { paint: save.paint[def.id] || 0, name: save.name }); if (p.gear) p.gear.visible = false; p.group.scale.setScalar(.22 / p.size); p.group.traverse(o => { o.castShadow = o.receiveShadow = false; }); p.lights.forEach(l => l.visible = false); this.orb.add(p.group); this.pl = p; }
+  setPlane(def) { if (this.pl) disposeTree(this.pl.group); this.orb.clear(); const p = makePlane(def, { paint: save.paint[def.id] || 0, name: save.name }); if (p.gear) p.gear.visible = false; p.group.scale.setScalar(.22 / p.size); p.group.traverse(o => { o.castShadow = o.receiveShadow = false; }); p.lights.forEach(l => l.visible = false); this.orb.add(p.group); this.pl = p; }
   select(z) { this.sel = z; }
   update(dt, w, h) {
     this.t += dt; const z = this.sel, moon = z?.id === 'moon'; this.mz = damp(this.mz, moon ? 1 : 0, 3, dt); const a = z && !moon ? -Math.PI / 2 - z.lon * Math.PI / 180 : this.ry + dt * .3; this.ry += wrapAngle(a - this.ry) * (1 - Math.exp(-3.4 * dt)); this.rx = damp(this.rx, z && !moon ? z.lat * Math.PI / 180 * .82 : .2, 3.4, dt); this.g.rotation.y = this.ry; this.tilt.rotation.x = this.rx; this.cl.rotation.y += dt * .012; this.moon.rotation.y += dt * .1;
@@ -46,10 +46,11 @@ export class Hangar {
     s.add(new THREE.HemisphereLight('#e6f4ff', '#5a86b8', 1.5)); const k = new THREE.DirectionalLight('#fff6e4', 2.7); k.position.set(-22, 40, 24); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 120 }); k.shadow.normalBias = .06; k.shadow.bias = -.0005; s.add(k); const r = new THREE.DirectionalLight('#7ad0ff', 1.3); r.position.set(25, 12, -25); s.add(r);
     this.pivot = new THREE.Group(); this.mir = new THREE.Group(); this.mir.scale.y = -1; s.add(this.pivot, this.mir); this.ang = -2.45; this.vel = 0; this.t = 0; this.pop = 0;
   }
-  show(def) { const p = makePlane(def, { paint: save.paint[def.id] || 0, name: save.name }); this.pivot.clear(); this.mir.clear(); p.group.position.y = -p.belly; p.lights.forEach(l => l.visible = false); const m = p.group.clone(); m.traverse(o => { o.castShadow = false; }); this.pivot.add(p.group); this.mir.add(m); this.pl = p; this.pop = 0; }
-  drag(dx) { this.ang += dx * .009; this.vel = dx * .009 * 30; }
+  show(def, painted) { if (this.pl) disposeTree(this.pl.group); const p = makePlane(def, { paint: save.paint[def.id] || 0, name: save.name }); this.pivot.clear(); this.mir.clear(); p.group.position.y = -p.belly; p.lights.forEach(l => l.visible = false); const m = p.group.clone(); m.traverse(o => { o.castShadow = false; }); this.pivot.add(p.group); this.mir.add(m); this.pl = p; this.pop = painted ? .8 : 0; }
+  drag(dx) { this.held = 4; this.ang += dx * .009; this.vel = dx * .009 * 30; }
   update(dt, w, h) {
-    this.t += dt; this.pop = damp(this.pop, 1, 6, dt); this.vel = damp(this.vel, .28, 1.4, dt); this.ang += this.vel * dt; for (const g of [this.pivot, this.mir]) { g.rotation.y = this.ang; g.scale.set(1, g === this.mir ? -1 : 1, 1).multiplyScalar(lerp(.72, 1, this.pop)); } if (this.pl) { for (const s of this.pl.spin) s.o.rotation[s.ax] += dt * 1.4 * Math.sign(s.v); for (const [i, q] of this.pl.flap.entries()) q.rotation.z = Math.sin(this.t * 2.4) * .3 * (i ? -1 : 1); this.pl.tick?.(this.t * .5); }
-    const as = w / h, S = this.pl?.size || 20, port = as < .85, d = Math.max(S, 15) * (port ? 2.15 / Math.max(as, .5) * .92 : Math.max(2.35, 3.3 / as)); this.cam.aspect = as; this.cam.position.set(0, d * .23 + 1, d); this.cam.lookAt(0, S * .13, 0); this.cam.setViewOffset(w, h, port ? 0 : -w * .1, h * (port ? .11 : .085), w, h); this.cam.updateProjectionMatrix();
+    this.t += dt; this.pop = damp(this.pop, 1, 6, dt); this.held = Math.max(0, (this.held || 0) - dt); this.vel = damp(this.vel, this.shop ? 0 : .28, 1.4, dt); this.ang += this.vel * dt; if (this.shop && !this.held) this.ang += wrapAngle(-2.3 + Math.sin(this.t * .55) * .62 - this.ang) * (1 - Math.exp(-2.2 * dt)); // in the paint shop it swings around so that both the side and the top show
+    for (const g of [this.pivot, this.mir]) { g.rotation.y = this.ang; g.scale.set(1, g === this.mir ? -1 : 1, 1).multiplyScalar(lerp(.72, 1, this.pop)); } if (this.pl) { for (const s of this.pl.spin) s.o.rotation[s.ax] += dt * 1.4 * Math.sign(s.v); for (const [i, q] of this.pl.flap.entries()) q.rotation.z = Math.sin(this.t * 2.4) * .3 * (i ? -1 : 1); this.pl.tick?.(this.t * .5); }
+    const as = w / h, S = this.pl?.size || 20, port = as < .85; let d = Math.max(S, 15) * (port ? 2.15 / Math.max(as, .5) * .92 : Math.max(2.35, 3.3 / as)); this.sh = damp(this.sh || 0, this.shop ? 1 : 0, 5, dt); d *= 1 + this.sh * (port ? .22 : .16); this.cam.aspect = as; this.cam.position.set(0, d * .23 + 1, d); this.cam.lookAt(0, S * .13, 0); this.cam.setViewOffset(w, h, port ? 0 : -w * .1 * (1 - this.sh), h * ((port ? .11 : .085) + this.sh * (port ? .05 : .06)), w, h); this.cam.updateProjectionMatrix();
   }
 }

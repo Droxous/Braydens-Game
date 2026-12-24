@@ -1,6 +1,7 @@
 // The hangar: every aircraft, its shape, its numbers and its fun fact.
 import { THREE, Kit, surface, mirrorX, canvasTex, clamp, lerp, smooth, TAU, rng } from './util.js';
 import { PB, shade, wingPaint, milWing, finPaint, airline, military, cockpit, airliner, camo, MARKS, LOGOS } from './planebuilder.js';
+import { look, lookPal, dress } from './paint.js';
 
 export const pal = (base, accent, accent2, more) => ({ base, accent, accent2, ...more });
 const WHITE = '#f7f9fb';
@@ -266,15 +267,8 @@ add('sleigh', 'fun', "Santa's Sleigh", 'Ho ho ho! Rudolph lights the way. Drop p
 });
 
 /* ---------- paint shop ---------- */
-export const PAINTS = [null,
-  pal('#f7f9fb', '#e23b2e', '#ffb3a8'), pal('#ff8a1f', '#fff', '#ffd23c'), pal('#ffd23c', '#1f4fd8', '#fff'), pal('#31c46b', '#0e7a3c', '#fff'), pal('#2f8bff', '#0b2a86', '#ffd23c'),
-  pal('#8a5cff', '#4a1fb8', '#ff9fe0'), pal('#ff6fb1', '#c2187a', '#fff'), pal('#17191d', '#35f0c0', '#8a5cff'), pal('#ffcf4a', '#a86a00', '#fff', { metal: .85, rough: .18 })];
-export const paintSwatch = i => i ? [PAINTS[i].base, PAINTS[i].accent] : null;
-
 export function makePlane(def, { paint = 0, name = 'Captain' } = {}) {
-  let q = def.o.pal, o = { L: def.o.L, ...def.o };
-  if (paint && PAINTS[paint]) { const c = PAINTS[paint]; q = { ...c, belly: shade(c.base, -.18), wing: shade(c.base, -.04), nac: c.accent, tail: c.accent, repaint: true }; o.metal = c.metal ?? o.metal; o.rough = c.rough ?? Math.min(o.rough ?? .38, .4); }
-  const p = new PB(o, q, name.slice(0, 12)); if (def.prep) def.prep(p); const src = def.build; src(p);
-  const r = p.finish(); r.def = def; r.half = r.size / 2; def.after?.(p, r); return r;
+  const o = { L: def.o.L, ...def.o }, L = look(paint), q = L ? lookPal(L, o, def.o.pal) : def.o.pal, p = new PB(o, q, name.slice(0, 12)); if (def.prep) def.prep(p); const src = def.build; src(p);
+  const r = p.finish(); r.def = def; r.half = r.size / 2; def.after?.(p, r); if (L) dress(p, r, L, def, def.o.pal); return r;
 }
 export const planeById = id => PLANES.find(p => p.id === id) || PLANES[0];
