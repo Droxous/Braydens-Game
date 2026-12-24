@@ -40,7 +40,9 @@ const ui = new UI({
 });
 const missions = new Missions(scene, fx, ui); let from = null, needRebuild = false, needPlane = false;
 const suspend = s => { if (s) engineUpdate(0, 0, 0); };
-function go(s) { if (state === 'fly' || state === 'pause') { from = 'fly'; stopEngine(); hush(); } prev = state; state = s; ui.show(s); if (s === 'title') { from = null; globe.select(null); } if (s === 'hangar') say('Pick your plane!', true); if (s === 'map') { globe.setPlane(planeById(save.plane)); say('Where do you want to fly?', true); } if (s !== 'fly') playMusic('menu'); }
+let newer = false; function freshen() { if (newer && state === 'title' && !ui.modal) setTimeout(() => { if (state === 'title' && !ui.modal) location.reload(); }, 500); } // a new version is saved: switch to it, but never in the middle of a flight
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'new version') { newer = true; freshen(); } });
+function go(s) { if (state === 'fly' || state === 'pause') { from = 'fly'; stopEngine(); hush(); } prev = state; state = s; ui.show(s); if (s === 'title') { from = null; globe.select(null); freshen(); } if (s === 'hangar') say('Pick your plane!', true); if (s === 'map') { globe.setPlane(planeById(save.plane)); say('Where do you want to fly?', true); } if (s !== 'fly') playMusic('menu'); }
 function back() { if (from === 'fly' && world) { from = null; needPlane ? swapPlane() : enter(); return; } if (state === 'map') go('hangar'); else go('title'); }
 function enter() { state = 'fly'; from = null; ui.show('fly'); playMusic(world.zone.music); startEngine(player.def.snd); }
 function resume() { ui.close(true); if (needRebuild || needPlane) { const z = world.zone.id; if (needRebuild) return start(z); swapPlane(); } state = 'fly'; startEngine(player.def.snd); }
@@ -165,8 +167,11 @@ for (const e of ['gesturestart', 'contextmenu', 'dragstart', 'selectstart']) doc
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (state === 'fly') pause(); }); canvas.addEventListener('webglcontextrestored', () => { const t = envTex(); globe.scene.environment = hangar.scene.environment = t; if (world) { sky.pm = new THREE.PMREMGenerator(R); sky.apply(time, world.zone); } });
 
 /* ---------- go! ---------- */
-await document.fonts?.load?.('700 40px Fredoka').catch(() => { }); if (location.protocol === 'app:') { const b = $('#b-quit'); b.style.display = ''; b.addEventListener('click', () => window.close()); } size(); globe.setPlane(planeById(isOpen(planeById(save.plane)) ? save.plane : 'b747')); state = 'title'; ui.show('title'); playMusic('menu'); requestAnimationFrame(loop);
+await document.fonts?.load?.('700 40px Fredoka').catch(() => { }); if (location.protocol === 'app:') { const b = $('#b-quit'); b.style.display = ''; b.addEventListener('click', () => window.close()); } size(); globe.setPlane(planeById(isOpen(planeById(save.plane)) ? save.plane : 'b747')); state = 'title'; ui.show('title'); playMusic('menu'); requestAnimationFrame(loop); freshen();
 cloudStart(() => { ui.logo(); ui.stars(save.stars); if (state === 'hangar' || state === 'map') ui.show(state); });
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || url.has('sw')) && !/claude/.test(location.hostname) && window === top) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || url.has('sw')) && !/claude/.test(location.hostname) && window === top) {
+  const sw = navigator.serviceWorker; let asked = Date.now(); sw.register('sw.js').then(r => r.update()).catch(() => { });
+  document.addEventListener('visibilitychange', () => { if (document.hidden || Date.now() - asked < 6e5) return; asked = Date.now(); sw.controller?.postMessage('check'); sw.getRegistration().then(r => r?.update()).catch(() => { }); }); // iPads keep the game asleep for days
+}
 window.__game = { get state() { return state; }, get world() { return world; }, get player() { return player; }, flight, missions, ui, input, cam, scene, sky, save, fx, R, start, go, action, setHold, ZONES, PLANES, THREE, step(n = 1, dt = 1 / 60) { manual = true; for (let i = 0; i < n; i++) { if (i < n - 1 && state === 'fly') step(dt); else draw(dt); } }, live() { manual = false; }, setTime(t) { time = t; sky.apply(t, world.zone); }, noIntro() { intro = 0; }, setCam(m) { camMode = m; ui.cockpit(m === 2); }, render(c) { R.render(scene, c || cam); } };
 if (url.has('zone')) { if (url.has('plane')) save.plane = url.get('plane'); start(url.get('zone')); }

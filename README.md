@@ -23,6 +23,8 @@ Windows may say "Windows protected your PC" the first time, because the exe isn'
 
 In the repository's **Settings → Pages**, choose **Deploy from a branch**, then **main** and **/ (root)**. The game appears at `https://<your-username>.github.io/braydens-game/`. GitHub only offers this for public repositories, or private ones on a paid plan. The site itself is always public.
 
+Changes on `main` go live by themselves within a few minutes. Devices that already have the game notice the next time it opens online, download the new version and switch to it on the title screen.
+
 On an iPad, play from the Home Screen icon and not the browser's full-screen mode: iPads close that mode whenever someone swipes down.
 
 ## Controls
@@ -57,4 +59,4 @@ The exe lands in `desktop/dist`. GitHub can also build and test it: once this is
 
 - `game/`: the whole game. Plain JavaScript and [three.js](https://threejs.org), with no build step.
 - `desktop/`: the Windows app around it.
-- `tools/`: `make-sw.cjs` refreshes the offline file list (run it after changing anything in `game/`), `render-art.cjs` and `pack-art.py` make the pictures, and `test-exe.cjs` tests the exe.
+- `tools/`: `make-sw.cjs` refreshes the offline file list (only worth running after adding new pictures), `render-art.cjs` and `pack-art.py` make the pictures, and `test-exe.cjs` tests the exe.
