@@ -4,6 +4,7 @@ import { Terrain, SIZE } from './terrain.js';
 import { TREES } from './scenery.js';
 import { makeAirport } from './airport.js';
 import { roadside } from './roadside.js';
+import { rampKit, loopKit } from './toykit.js';
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0);
 export const RADIUS = 5900;
 
@@ -33,22 +34,23 @@ export class World {
   ground(x, z) { const h = this.h(x, z); return this.zone.water === false ? h : Math.max(h, 0); }
   wet(x, z) { return this.zone.water !== false && this.h(x, z) < -.5; }
   // what a wheel stands on: the ground, or a ramp that is not far above it
-  floor(x, z, y = 1e9) { let g = this.ground(x, z); const L = this.decks.get(Math.floor(x / 100) * 1000 + Math.floor(z / 100)); if (L) for (const d of L) { const dx = x - d.x, dz = z - d.z, lx = dx * d.c - dz * d.s, lz = dx * d.s + dz * d.c; if (Math.abs(lx) > d.w || Math.abs(lz) > d.l) continue; const t = d.y + d.h * Math.pow(1 - Math.abs(lz) / d.l, 1.15); if (t > g && y > t - 7) g = t; } return g; }
+  floor(x, z, y = 1e9) { let g = this.ground(x, z); const L = this.decks.get(Math.floor(x / 100) * 1000 + Math.floor(z / 100)); if (L) for (const d of L) { const dx = x - d.x, dz = z - d.z, lx = dx * d.c - dz * d.s, lz = dx * d.s + dz * d.c; if (Math.abs(lx) > d.w || Math.abs(lz) > d.l) continue; const t = d.y + d.h * Math.pow(1 - Math.abs(lz) / d.l, 1.15); if (t > g && y > t - 7) g = t; } return this.track ? this.track.floor(x, z, y, g) : g; }
   // a jump you can take from both sides
   ramp(x, z, ry, { w = 9, l = 30, h = 8, y, col = ['#ff8a1f', '#ffffff'] } = {}) {
     const d = { x, z, w, l, h, y: y ?? this.ground(x, z), c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(w, l); for (let i = Math.floor((x - R) / 100); i <= (x + R) / 100; i++) for (let j = Math.floor((z - R) / 100); j <= (z + R) / 100; j++) { const k = i * 1000 + j; (this.decks.get(k) || this.decks.set(k, []).get(k)).push(d); } this.ramps.push(d);
-    const k = new Kit(), n = 8, H = i => h * Math.pow(i / n, 1.15); for (const q of [1, -1]) for (let i = 0; i < n; i++) { const z0 = q * l * (1 - i / n), z1 = q * l * (1 - (i + 1) / n), a = H(i), b = H(i + 1), m = (z0 + z1) / 2, L = Math.hypot(z1 - z0, b - a); k.cbox(w * 2, .5, L + .1, col[i % 2], 0, (a + b) / 2 - .2, m, q * Math.atan2(b - a, l / n)); for (const e of [1, -1]) k.box(.7, a + 6.1, l / n, '#3b4660', e * (w - .4), -6, m); } this.put(k, x, z, { y: d.y, ry }); return d;
+    this.put(rampKit(w, l, h, col), x, z, { y: d.y, ry }); return d;
   }
   // drive in at the bottom, go all the way round
-  loopRing(x, z, ry, R = 26, col = '#ff5648') { const y = this.ground(x, z) + .3, L = { x, z, ry, R, y, w: 15, off: clamp((this.terrain.road?.w || 13) * .64, 9, 12), c: Math.cos(ry), s: Math.sin(ry) }; this.loops.push(L); const k = new Kit(), n = 44; for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU, sd = lerp(-L.off, L.off, (i + .5) / n), Y = R - Math.cos(a) * (R + .5), Z = -Math.sin(a) * (R + .5); k.cbox(15, 1, TAU * R / n + .7, i % 2 ? col : '#ffffff', sd, Y, Z, a); for (const e of [1, -1]) k.cbox(.9, 2.6, TAU * R / n + .9, '#ffd12e', sd + e * 7.6, Y + Math.cos(a) * .9, Z + Math.sin(a) * .9, a); } for (const e of [1, -1]) k.bar([e * 23, -4, 0], [e * 9, R * 2 + 1, 0], 1.4, '#3b4660', 8); this.put(k, x, z, { y, ry }); return L; }
+  loopRing(x, z, ry, R = 26, col = '#ff5648') { const y = this.ground(x, z) + .3, L = { x, z, ry, R, y, w: 15, off: clamp((this.terrain.road?.w || 13) * .64, 9, 12), c: Math.cos(ry), s: Math.sin(ry) }; this.loops.push(L); this.put(loopKit(R, L.off, col), x, z, { y, ry }); return L; }
   add(o) { this.g.add(o); return o; }
   // put a Kit (or mesh) on the ground. sink keeps feet buried on slopes
   put(k, x, z, { y, ry = 0, s = 1, sink = 0, cast = true } = {}) { const m = k instanceof Kit ? k.mesh() : k; m.position.set(x, (y ?? this.ground(x, z)) - sink, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = cast; m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh) o.castShadow = cast; }); this.g.add(m); return m; }
   many(k, list, opt = {}) { const geo = k instanceof Kit ? k.geometry() : k, m = new THREE.InstancedMesh(geo, opt.mat || kitMat(), list.length); list.forEach((a, i) => m.setMatrixAt(i, _m.compose(_p.set(a[0], a[1] ?? this.ground(a[0], a[2]), a[2]), _q.setFromAxisAngle(UP, a[3] || 0), _s.setScalar(a[4] || 1)))); m.castShadow = opt.cast !== false; m.receiveShadow = true; m.computeBoundingSphere(); this.g.add(m); return m; }
   anim(fn) { this.anims.push(fn); }
   spot(name, x, z, y, r, fact, ico) { this.spots.push({ name, x, z, y: y + this.ground(x, z), r, fact, ico, id: this.zone.id + ':' + name }); }
-  solid(x, z, hx, hz, top, { y0, ry = 0, bot = -50 } = {}) { const g = y0 ?? this.ground(x, z), b = { x, z, hx, hz, y0: g + bot, y1: g + top, c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(hx, hz); for (let i = Math.floor((x - R) / 200); i <= (x + R) / 200; i++) for (let j = Math.floor((z - R) / 200); j <= (z + R) / 200; j++) { const k = i * 1000 + j; (this.cells.get(k) || this.cells.set(k, []).get(k)).push(b); } return b; }
-  hit(p, r) { const L = this.cells.get(Math.floor(p.x / 200) * 1000 + Math.floor(p.z / 200)); if (!L) return null; for (const b of L) { if (p.y - r * .5 > b.y1 || p.y + r * .5 < b.y0) continue; const dx = p.x - b.x, dz = p.z - b.z, lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c; if (Math.abs(lx) < b.hx + r && Math.abs(lz) < b.hz + r) return { b, lx, lz }; } return null; }
+  solid(x, z, hx, hz, top, { y0, ry = 0, bot = -50, into = this.cells } = {}) { const g = y0 ?? this.ground(x, z), b = { x, z, hx, hz, y0: g + bot, y1: g + top, c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(hx, hz); for (let i = Math.floor((x - R) / 200); i <= (x + R) / 200; i++) for (let j = Math.floor((z - R) / 200); j <= (z + R) / 200; j++) { const k = i * 1000 + j; (into.get(k) || into.set(k, []).get(k)).push(b); } return b; }
+  hit(p, r) { const k = Math.floor(p.x / 200) * 1000 + Math.floor(p.z / 200); return this.hitIn(this.cells.get(k), p, r) || (this.track ? this.hitIn(this.track.boxes.get(k), p, r) : null); }
+  hitIn(L, p, r) { if (!L) return null; for (const b of L) { if (p.y - r * .5 > b.y1 || p.y + r * .5 < b.y0) continue; const dx = p.x - b.x, dz = p.z - b.z, lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c; if (Math.abs(lx) < b.hx + r && Math.abs(lz) < b.hz + r) return { b, lx, lz }; } return null; }
   building(x, z, w, h, d, col, { ry = 0, style = 0, y, solid = true } = {}) { const g = y ?? this.ground(x, z) - 2; this.bl.push([x, g, z, w, h, d, ry, col, style, this.r()]); if (solid) this.solid(x, z, w / 2, d / 2, h, { y0: g, ry }); }
   tower(x, z, w, h, d, col, o = {}) { const n = o.steps || 1; let y = o.y ?? this.ground(x, z) - 2; for (let i = 0; i < n; i++) { const k = 1 - i / n * (o.taper || .5), hh = h * (i ? .62 ** i : 1) / (1 + (n > 1 ? .62 : 0) + (n > 2 ? .38 : 0)); this.building(x, z, w * k, hh, d * k, col, { ...o, y }); y += hh; } return y; }
   finishBuildings() {
@@ -72,8 +74,8 @@ export class World {
     this.anim((t, dt) => { L.forEach((o, i) => { o.a += o.v * o.d * dt; const off = o.line + 4 * o.d * (o.ax ? 1 : -1), u = o.ax ? o.a : off, v = o.ax ? off : o.a, x = u * c + v * s, z = -u * s + v * c; if (!inside(x, z)) { o.d *= -1; o.a += o.v * o.d * dt * 3; } const dx = (o.ax ? c : s) * o.d, dz = (o.ax ? -s : c) * o.d; m.setMatrixAt(i, _m.compose(_p.set(x, this.h(x, z) + .3, z), _q.setFromAxisAngle(UP, Math.atan2(dx, dz)), _s.setScalar(1.15))); }); m.instanceMatrix.needsUpdate = true; });
   }
   update(dt, cam, plane) {
-    this.t += dt; this.terrain.update(cam, dt); if (this.bu) this.bu.uNight.value = this.sky.night; for (const f of this.anims) f(this.t, dt, plane, cam); this.honk = 0; for (const n of this.nightLights) n.visible = this.sky.night > .25;
+    this.t += dt; this.terrain.update(cam, dt); this.track?.update(dt, cam); if (this.bu) this.bu.uNight.value = this.sky.night; for (const f of this.anims) f(this.t, dt, plane, cam); this.honk = 0; for (const n of this.nightLights) n.visible = this.sky.night > .25;
     const Q = this.q.lod; for (const s of this.sectors) s.m.visible = Math.hypot(cam.position.x - s.x, cam.position.z - s.z) - s.r < s.far * Q;
   }
-  dispose() { this.scene.remove(this.g); disposeTree(this.g); this.terrain.dispose(); }
+  dispose() { this.scene.remove(this.g); this.track?.dispose(); disposeTree(this.g); this.terrain.dispose(); }
 }

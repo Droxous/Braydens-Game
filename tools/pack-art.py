@@ -6,6 +6,9 @@ Z = 'islands speedway pirates toys newyork europe egypt canyon everest northpole
 P = sorted(glob.glob(f'{A}/plane-*.png')); s = Image.new('RGBA', (9 * 260, math.ceil(len(P) / 9) * 162), (0, 0, 0, 0))
 for i, f in enumerate(P): s.alpha_composite(Image.open(f).convert('RGBA').resize((260, 162), Image.LANCZOS), (i % 9 * 260, i // 9 * 162))
 s.save(f'{I}/planes.webp', quality=84, method=6)
+T = sorted(glob.glob(f'{A}/track-*.png')); s = Image.new('RGB', (8 * 168, 4 * 126), (124, 207, 102))
+for i, f in enumerate(T): s.paste(Image.open(f).convert('RGB').resize((168, 126), Image.LANCZOS), (i % 8 * 168, i // 8 * 126))
+s.save(f'{I}/track.webp', quality=84, method=6); Image.open(f'{A}/build.png').convert('RGB').resize((640, 400), Image.LANCZOS).save(f'{I}/build.webp', quality=82, method=6)
 L = []
 for z in Z:
     for i, (k, n) in enumerate(json.load(open(f'{A}/stk-{z}.json'))): L.append((k, n, f'{A}/stk-{z}-{i:02d}.png'))

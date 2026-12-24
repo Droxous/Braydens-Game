@@ -31,6 +31,11 @@ export class Route {
     for (let i = 0; i < (this.open ? n + 1 : n); i++) { const q = c.getPointAt(i / n); this.P.push({ x: q.x, z: q.z, y: 0, i }); } this.N = this.P.length; this.P.forEach((p, i) => { const a = this.at(i - 1), b = this.at(i + 1), l = Math.hypot(b.x - a.x, b.z - a.z) || 1; p.tx = (b.x - a.x) / l; p.tz = (b.z - a.z) / l; p.h = Math.atan2(-p.tx, -p.tz); });
     if (!wet) { let Y = this.P.map(p => Math.max(ground(p.x, p.z), 3.4)); for (let k = 0; k < 60; k++) Y = Y.map((y, i) => (Y[this.wrap(i - 1)] + y * 2 + Y[this.wrap(i + 1)]) / 4); this.P.forEach((p, i) => p.y = Math.max(Y[i], 3.4)); } this.race = Math.min(def.race || 6400, this.open ? this.len - 120 : def.race ? 1e9 : this.len);
   }
+  // home-made tracks have tight bends and crossings: measure the bends, so nobody flies off the road
+  bends() { this.k = this.P.map((p, i) => { let m = 0; for (const j of [-1, 0, 1]) { const a = this.at(i + j - 1), b = this.at(i + j + 1); m = Math.max(m, Math.abs(Math.atan2(a.tx * b.tz - a.tz * b.tx, a.tx * b.tx + a.tz * b.tz)) / (2 * this.st)); } return m; }); return this; }
+  cap(i, dir, turn) { let m = 1e9; for (let j = 0; j < 9; j++) { const k = this.k[this.wrap(i + dir * j)]; if (k > .004) m = Math.min(m, turn * .6 / k + j * this.st * .55); } return m; }
+  // the closest place, but on the road that goes your way when two of them cross
+  nearH(x, z, h) { let b = 1e12, k = 0; const c = -Math.sin(h), s = -Math.cos(h); for (const p of this.P) { const q = (p.x - x) ** 2 + (p.z - z) ** 2 + (1 - Math.abs(p.tx * c + p.tz * s)) * 2500; if (q < b) { b = q; k = p.i; } } return k; }
   wrap(i) { return this.open ? clamp(i, 0, this.N - 1) : (i % this.N + this.N) % this.N; }
   at(i) { return this.P[this.wrap(i)]; }
   // place at a distance along the route, `side` metres to the right of the middle

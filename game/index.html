@@ -27,6 +27,7 @@
       <button class="mode sky" data-k="air"><span class="pth"></span><b>Fly</b></button>
       <button class="mode coral" data-k="car"><span class="pth"></span><b>Drive</b></button>
       <button class="mode mint" data-k="boat"><span class="pth"></span><b>Sail</b></button>
+      <button class="mode grape" data-k="build"><span class="pth bld"></span><b>Build</b></button>
     </div>
     <div class="row">
       <button class="btn sun" id="b-cont" hidden><i data-i="play"></i><span>Keep playing</span></button>
@@ -80,6 +81,26 @@
     </div>
   </section>
 
+  <section class="scr" id="build">
+    <div id="draw"></div>
+    <div id="btop">
+      <button class="btn round white" id="b-b-back" aria-label="Main menu"><i data-i="home"></i></button>
+      <div id="bslots"></div>
+      <div id="bhint"></div>
+      <button class="btn big coral" id="b-b-go"><i data-i="car"></i><span>Drive!</span></button>
+    </div>
+    <div id="bbot">
+      <div class="sbar">
+        <button class="btn grape" id="b-b-dice" aria-label="Surprise track"><i data-i="dice"></i><span>Surprise!</span></button>
+        <button class="btn white" id="b-b-undo" aria-label="Undo"><i data-i="undo"></i><span>Undo</span></button>
+        <div id="btabs"></div>
+        <button class="btn white" id="b-b-rub" aria-label="Eraser"><i data-i="eraser"></i><span>Eraser</span></button>
+        <button class="btn white" id="b-b-clear" aria-label="Clear"><i data-i="x"></i><span>Clear</span></button>
+      </div>
+      <div id="bitems"></div>
+    </div>
+  </section>
+
   <section class="scr" id="load">
     <div id="ticket">
       <div id="t-img"></div>
@@ -102,7 +123,7 @@
       <button class="btn white" id="b-menu" data-a="pause"><i data-i="home"></i><span>Menu</span><kbd>Esc</kbd></button>
       <div class="stars"><i data-i="star"></i><b class="starN">0</b></div>
     </div>
-    <div id="hmid"><div id="mission"><i></i><span></span><b></b></div><button class="btn small sun" id="b-job" data-a="job"><i data-i="heart"></i><span></span><kbd>J</kbd></button><div id="hint"></div></div>
+    <div id="hmid"><div id="mission"><i></i><span></span><b></b></div><button class="btn small sun" id="b-job" data-a="job"><i data-i="heart"></i><span></span><kbd>J</kbd></button><div class="mine"><button class="btn small sun" id="b-race" data-a="race"><i data-i="flag"></i><span>Race!</span></button><button class="btn small white" id="b-edit" data-a="build"><i data-i="blocks"></i><span>Build</span></button></div><div id="hint"></div></div>
     <div id="htr">
       <canvas id="mini" width="300" height="300"></canvas>
       <div class="tools">
