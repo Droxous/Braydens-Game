@@ -1,9 +1,9 @@
-# Brayden's Sky Adventure
+# Sky Adventure
 
-A 3D game for kids: fly, drive and sail. Pick from 45 aircraft, 15 cars and 12 boats, and explore 15 maps, from New York City to Toy Land and the Moon.
+A 3D game for kids: fly, drive and sail. Pick from 45 aircraft, 16 cars and 12 boats, and explore 15 maps, from New York City to Toy Land and the Moon.
 
 - **Planes:** airliners, fighter jets, big military planes, giant cargo planes, propeller planes, helicopters, and silly ones (a flying saucer, a dragon, Santa's sleigh)
-- **Cars:** race car, police car, fire truck, monster truck, school bus, ice cream truck, dump truck, tank, moon rover, a dinosaur car and more
+- **Cars:** race car, police car, ambulance, fire truck, monster truck, school bus, ice cream truck, dump truck, tank, moon rover, a dinosaur car and more
 - **Boats:** speedboat, jet ski, pirate ship, cruise ship, submarine, hovercraft, a giant rubber duck and more
 - **Every map has a road and a boat route.** One button swaps between plane, car and boat on the spot. Cars float and boats grow wheels, so nobody gets stuck.
 - **Maps:** Volcano Islands, Super Speedway, Treasure Islands, Toy Land, New York City, Paris and London, Pyramid Desert, Giant Canyon, Mount Everest, North Pole, Tokyo and Mount Fuji, Sydney and the Outback, Animal Safari, Dinosaur Island, and the Moon
@@ -24,7 +24,7 @@ Windows may say "Windows protected your PC" the first time, because the exe isn'
 
 ### Host it on github.io
 
-In the repository's **Settings → Pages**, choose **Deploy from a branch**, then **main** and **/ (root)**. The game appears at `https://<your-username>.github.io/braydens-game/`. GitHub only offers this for public repositories, or private ones on a paid plan. The site itself is always public.
+In the repository's **Settings → Pages**, choose **Deploy from a branch**, then **main** and **/ (root)**. The game appears at `https://<your-username>.github.io/<repository-name>/`. GitHub only offers this for public repositories, or private ones on a paid plan. The site itself is always public.
 
 Changes on `main` go live by themselves within a few minutes. Devices that already have the game notice the next time it opens online, download the new version and switch to it on the title screen.
 

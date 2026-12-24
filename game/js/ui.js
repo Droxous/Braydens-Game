@@ -17,7 +17,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const IPAD = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), HOMEAPP = navigator.standalone === true || matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 export const possessive = n => n + (/s$/i.test(n) ? '’' : '’s');
 export const isOpen = d => !d.unlock || save.stars >= d.unlock || !!save.unlocked[d.id] || (d.xmas && new Date().getMonth() === 11);
-const thumbPos = id => { const i = PLANES.findIndex(p => p.id === id); return `${(i % 9) / 8 * 100}% ${Math.floor(i / 9) / 7 * 100}%`; };
+const thumbPos = id => { const i = PLANES.findIndex(p => p.id === id); return `${(i % 9) / 8 * 100}% ${Math.floor(i / 9) / 8 * 100}%`; };
 const stkStyle = id => { const i = STICKERS.findIndex(s => s[0] === id), C = 10, R = Math.ceil(STICKERS.length / C); return i < 0 ? '' : `background-image:url(img/stickers.webp);background-size:${C * 100}% ${R * 100}%;background-position:${(i % C) / (C - 1) * 100}% ${R > 1 ? Math.floor(i / C) / (R - 1) * 100 : 0}%`; };
 export class UI {
   constructor(on) {
@@ -52,7 +52,7 @@ export class UI {
   pickZ(id, quiet) { this.z = id; const z = zoneById(id); $$('.zc').forEach(b => { const q = b.dataset.z === id; b.classList.toggle('on', q); if (q) this.center($('#zlist'), b); }); $('#z-name').textContent = z.name; $('#z-place').textContent = z.place; this.on.zone(z); if (!quiet) say(z.name, true); }
   stepZone(k) { const i = ZONES.findIndex(z => z.id === this.z); this.pickZ(ZONES[(i + k + ZONES.length) % ZONES.length].id); }
   /* ---------- loading ---------- */
-  loading(z, def) { $('#t-img').style.cssText = `background-image:url(img/zone-${z.id}.webp);background-color:${z.tint}`; $('#load').style.background = z.tint; $('#t-name').textContent = z.name; $('#t-fact').textContent = z.fact; $('#t-cap').textContent = save.name; $('#t-plane').textContent = def.name; const k = kindOf(def), i = $('#t-bar i'); i.innerHTML = icon(KINDS[k].icon); i.classList.toggle('flat', k !== 'air'); this.progress(0); this.show('load'); }
+  loading(z, def) { $('#t-img').style.cssText = `background-image:url(img/zone-${z.id}.webp);background-color:${z.tint}`; $('#load').style.background = z.tint; $('#t-name').textContent = z.name; $('#t-fact').textContent = z.fact; $('#t-cap').textContent = save.name === 'Captain' ? 'You!' : save.name; $('#t-plane').textContent = def.name; const k = kindOf(def), i = $('#t-bar i'); i.innerHTML = icon(KINDS[k].icon); i.classList.toggle('flat', k !== 'air'); this.progress(0); this.show('load'); }
   progress(k) { $('#t-bar em').style.width = $('#t-bar i').style.left = Math.round(k * 100) + '%'; }
   /* ---------- flying ---------- */
   setAct(kind) { const a = ACT[kind] || ACT.gift; if (this.ak === kind) return; this.ak = kind; $('#b-act i').innerHTML = icon(a[0]); $('#b-act span').textContent = a[1]; }

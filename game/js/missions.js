@@ -1,7 +1,7 @@
 // Things to do: collect stars, discover landmarks, ring races, balloon popping, deliveries, travel gates.
 import { THREE, Kit, kitMat, glowTex, glowSprite, clamp, lerp, damp, wrapAngle, rng, TAU, canvasTex, disposeTree } from './util.js';
 import { sfx, say } from './audio.js';
-import { save, store } from './save.js';
+import { save, store, captain } from './save.js';
 import { ZONES } from './world/zones.js';
 import { PLANES, makePlane } from './planes.js';
 import { poseRide } from './drive.js';
@@ -76,7 +76,7 @@ export class Missions {
   help(I) { if (this.mode !== 'rings' || this.f.state !== 'air' || this.f.trick) return; const r = this.rings[this.ri]; if (!r) return; const d = V.copy(r.p).sub(this.f.pos), dist = d.length(), b = wrapAngle(Math.atan2(-d.x, -d.z) - this.f.h), e = Math.atan2(d.y, Math.hypot(d.x, d.z)); if (dist < 900 && Math.abs(b) < .75) { const k = .42; I.x = clamp(I.x + clamp(-b * 2.4, -1, 1) * k * (1 - Math.abs(I.x)), -1, 1); I.y = clamp(I.y + clamp((e - this.f.p) * 2.4, -1, 1) * .6 * (1 - Math.abs(I.y)), -1, 1); } }
   dropReady() { if (this.mode !== 'drops' || this.f.state !== 'air') return null; let b, d = 520; for (const t of this.tg) if (t.on) { const q = Math.hypot(t.p.x - this.f.pos.x - this.f.fwd.x * 90, t.p.z - this.f.pos.z - this.f.fwd.z * 90); if (q < d) { d = q; b = t; } } return b; }
   award(n, p) { save.stars += n; store(); this.ui.stars(save.stars, n); }
-  finish(stars, title, sub) { this.finT = 2.6; this.run++; this.award(stars * 2); const k = this.key(this.mode); save.done[k] = Math.max(save.done[k] || 0, stars); store(); sfx.win(); setTimeout(() => sfx.cheer(), 700); const s = `You did it, Captain ${save.name}!`; say(s, true); this.ui.result({ stars, title, sub, bonus: stars * 2 }); this.setMode('explore', true); for (let i = 0; i < 7; i++) this.later.push([.3 + i * .42, () => { const f = this.f; this.fx.firework(V.copy(f.pos).addScaledVector(f.fwd, (this.gnd ? 150 : 260) + Math.random() * 120).add(new THREE.Vector3((Math.random() - .5) * 220, (this.gnd ? 50 : 30) + Math.random() * 90, (Math.random() - .5) * 220)), null, 1.2); sfx.firework(); }]); }
+  finish(stars, title, sub) { this.finT = 2.6; this.run++; this.award(stars * 2); const k = this.key(this.mode); save.done[k] = Math.max(save.done[k] || 0, stars); store(); sfx.win(); setTimeout(() => sfx.cheer(), 700); const s = `You did it, ${captain()}!`; say(s, true); this.ui.result({ stars, title, sub, bonus: stars * 2 }); this.setMode('explore', true); for (let i = 0; i < 7; i++) this.later.push([.3 + i * .42, () => { const f = this.f; this.fx.firework(V.copy(f.pos).addScaledVector(f.fwd, (this.gnd ? 150 : 260) + Math.random() * 120).add(new THREE.Vector3((Math.random() - .5) * 220, (this.gnd ? 50 : 30) + Math.random() * 90, (Math.random() - .5) * 220)), null, 1.2); sfx.firework(); }]); }
   // what the big yellow button does right now
   act(kind) { return this.mode === 'drops' && !this.gnd ? this.w.zone.drops.kind : this.mode === 'balloons' && !/rocket|star|beam|fire/.test(kind) ? 'star' : kind; }
   /* ---------- the action button ---------- */

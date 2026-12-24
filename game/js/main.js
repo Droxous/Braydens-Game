@@ -1,6 +1,6 @@
 // The game loop: screens, camera, the player's plane, car or boat, and friends.
 import { THREE, clamp, lerp, damp, smooth, wrapAngle, TAU, disposeTree } from './util.js';
-import { save, store, cloudStart } from './save.js';
+import { save, store, cloudStart, captain } from './save.js';
 import { planeById, makePlane, PLANES } from './planes.js';
 import { KINDS, kindOf } from './vehicles.js';
 import { flameUniforms } from './planebuilder.js';
@@ -96,7 +96,7 @@ const canLand = () => { const A = world?.airport; if (!A || flight.state !== 'ai
 air.ev = drive.ev = (n, a, b) => {
   const p = flight.pos; if (n === 'takeoff') { airT = 0; sfx.whoosh(); if (save.flights < 4) say('Up, up and away!', true); }
   if (n === 'touch') { sfx.chirp(); for (const s of [-1, 1]) fx.dust(V.set(p.x + Math.cos(flight.h) * s * 3, p.y - flight.belly + 1, p.z - Math.sin(flight.h) * s * 3), '#eeeeee', .7); landed = airT > 8; }
-  if (n === 'stopped' && landed) { landed = false; missions.award(3); sfx.win(); setTimeout(() => sfx.cheer(), 500); ui.toast('Perfect landing!', 'You earned 3 stars'); say(`Perfect landing, Captain ${save.name}!`, true); for (let i = 0; i < 4; i++) setTimeout(() => fx.confetti(V.copy(p).setY(p.y + 14), 60, 34), i * 260); hintK = -1; flyT = 0; }
+  if (n === 'stopped' && landed) { landed = false; missions.award(3); sfx.win(); setTimeout(() => sfx.cheer(), 500); ui.toast('Perfect landing!', 'You earned 3 stars'); say(`Perfect landing, ${captain()}!`, true); for (let i = 0; i < 4; i++) setTimeout(() => fx.confetti(V.copy(p).setY(p.y + 14), 60, 34), i * 260); hintK = -1; flyT = 0; }
   if (n === 'bounce') { if (a === 'water') { fx.splash(V.copy(p).setY(1), player.size / 14); sfx.splash(); } else { fx.dust(V.copy(p).setY(p.y - flight.belly), world.zone.id === 'northpole' || world.zone.id === 'everest' ? '#ffffff' : world.zone.space ? '#b9bcc6' : '#d8c39a', 1.4); sfx.boing(); } }
   if (n === 'surface') { if (a) { fx.splash(V.copy(p).setY(1), player.size / 13); sfx.splash(); } else fx.dust(V.copy(p).setY(p.y - flight.belly), dirt(), 1); if (a !== flight.boat && !told[flight.boat]) { told[flight.boat] = 1; say(flight.boat ? 'Pop! Your boat has wheels!' : 'Look, your car can float!', true); } }
   if (n === 'land' && (a > .35 || b > 9)) { const w = flight.wet; if (w) { fx.splash(V.copy(p).setY(1), player.size / 14); sfx.splash(); } else { fx.dust(V.copy(p).setY(p.y - flight.belly), dirt(), .9); sfx.thud(); } if (a > 1.45 && !flight.trick) { missions.award(1); ui.toast('Big jump!', '', 1200); fx.sparkle(p, '#ffe27a', 22, 40); } }

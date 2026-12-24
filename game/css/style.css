@@ -52,7 +52,7 @@ header h1{flex:1;color:#fff;font-size:clamp(26px,5vmin,44px);text-shadow:0 3px 0
 .hrow{display:flex;gap:16px;align-items:center;pointer-events:none!important}.hrow>*{pointer-events:auto}.hrow.end{justify-content:space-between}
 #plist{flex:1;min-width:0;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:8px 6px 10px;scroll-behavior:smooth}
 .pc{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;width:clamp(118px,18vmin,164px);background:#fff;border-radius:20px;padding:6px 6px 9px;text-align:center;font-weight:700;font-size:clamp(14px,2vmin,16px);line-height:1.1;position:relative;box-shadow:0 4px 0 #a9c0dc;transition:transform .15s}.pc.on{background:var(--sun);box-shadow:0 4px 0 var(--sun2);transform:translateY(-6px)}
-.pth{display:block;width:100%;aspect-ratio:8/5;background:url(../img/planes.webp) 0 0/900% 800% no-repeat;border-radius:15px;background-color:#8fd0fb;margin-bottom:6px}
+.pth{display:block;width:100%;aspect-ratio:8/5;background:url(../img/planes.webp) 0 0/900% 900% no-repeat;border-radius:15px;background-color:#8fd0fb;margin-bottom:6px}
 .pc.lock{background:#cfe0f4}.pc.lock .pth{background-color:transparent;filter:brightness(0) opacity(.3)}.pc .lk{position:absolute;left:0;right:0;top:27%;display:flex;gap:4px;align-items:center;justify-content:center;color:#fff;font-size:20px}.pc .lk b{background:var(--navy);border-radius:99px;padding:5px 12px 5px 9px;display:inline-flex;gap:5px;align-items:center}.pc .lk i{color:var(--sun)}
 #b-fly.no{--b:#b9c8dc;--d:#8ea2bd;color:#fff}
 

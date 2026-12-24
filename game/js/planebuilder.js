@@ -236,7 +236,7 @@ export function military(F, o = {}) {
   if (o.nose) F.fill(o.nose, 0, 180, 0, L * (o.noseL || .06));
   c.globalAlpha = .4; F.both(() => { c.strokeStyle = shade(pal.base, -.45); c.lineWidth = 1.5; const r = rng(9); for (let i = 1; i < 14; i++) { c.beginPath(); c.moveTo(X(L * i / 14), 0); c.lineTo(X(L * i / 14), A(180)); c.stroke(); } for (const a of [40, 75, 110, 145]) { c.beginPath(); c.moveTo(X(L * .1), A(a)); c.lineTo(X(L), A(a)); c.stroke(); } for (let i = 0; i < 12; i++) c.strokeRect(X(L * (.12 + r() * .75)), A(30 + r() * 120), F.w * .02, A(9)); }); c.globalAlpha = 1;
   if (o.mark) F.badge(L * (o.mz || .68), o.ma || 90, o.mr || L * .028, k => MARKS[o.mark](k, pal));
-  if (o.title !== false) F.text(o.title || `CAPT. ${F.name}`, L * (o.tz || .3), o.ta || 96, o.ts || L * .022, o.tc || shade(pal.base, -.6));
+  if (o.title !== false) F.text(o.title || (F.name === 'CAPTAIN' ? F.name : `CAPT. ${F.name}`), L * (o.tz || .3), o.ta || 96, o.ts || L * .022, o.tc || shade(pal.base, -.6));
   if (o.shark) F.both(() => { // big friendly shark grin
     const z = L * o.shark, q = A(62); c.fillStyle = '#c62828'; c.beginPath(); c.moveTo(0, q * .75); c.quadraticCurveTo(X(z * .5), q * 1.15, X(z), q * 1.5); c.quadraticCurveTo(X(z * .75), q * .5, 0, q * .28); c.fill(); c.fillStyle = '#fff'; const n = 9;
     for (let i = 0; i < n; i++) { const t = i / n, t2 = (i + 1) / n, y = u => q * (.75 + .75 * u * u), yb = u => q * (.28 + 1.22 * u * u); c.beginPath(); c.moveTo(X(z * t), y(t)); c.lineTo(X(z * t2), y(t2)); c.lineTo(X(z * (t + t2) / 2), y((t + t2) / 2) - q * .27); c.fill(); c.beginPath(); c.moveTo(X(z * t), yb(t)); c.lineTo(X(z * t2), yb(t2)); c.lineTo(X(z * (t + t2) / 2), yb((t + t2) / 2) + q * .2); c.fill(); }

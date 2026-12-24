@@ -271,7 +271,7 @@ export const PAINTS = [null,
   pal('#8a5cff', '#4a1fb8', '#ff9fe0'), pal('#ff6fb1', '#c2187a', '#fff'), pal('#17191d', '#35f0c0', '#8a5cff'), pal('#ffcf4a', '#a86a00', '#fff', { metal: .85, rough: .18 })];
 export const paintSwatch = i => i ? [PAINTS[i].base, PAINTS[i].accent] : null;
 
-export function makePlane(def, { paint = 0, name = 'Brayden' } = {}) {
+export function makePlane(def, { paint = 0, name = 'Captain' } = {}) {
   let q = def.o.pal, o = { L: def.o.L, ...def.o };
   if (paint && PAINTS[paint]) { const c = PAINTS[paint]; q = { ...c, belly: shade(c.base, -.18), wing: shade(c.base, -.04), nac: c.accent, tail: c.accent, repaint: true }; o.metal = c.metal ?? o.metal; o.rough = c.rough ?? Math.min(o.rough ?? .38, .4); }
   const p = new PB(o, q, name.slice(0, 12)); if (def.prep) def.prep(p); const src = def.build; src(p);
