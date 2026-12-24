@@ -1,0 +1,28 @@
+{
+  "name": "sky-adventure",
+  "productName": "Sky Adventure",
+  "version": "1.0.0",
+  "description": "A 3D flying game for kids",
+  "author": "Sky Adventure",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "copy": "node copy-game.cjs",
+    "start": "npm run copy && electron .",
+    "dist": "npm run copy && electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.skyadventure.game",
+    "directories": { "output": "dist" },
+    "files": ["main.cjs", "app/**/*"],
+    "asar": true,
+    "electronLanguages": ["en-US"],
+    "compression": "maximum",
+    "win": { "icon": "icon.ico", "target": [{ "target": "portable", "arch": ["x64"] }] },
+    "portable": { "artifactName": "SkyAdventure.exe", "unpackDirName": "SkyAdventure" }
+  }
+}

@@ -1,7 +1,39 @@
 // Remembers stars, stickers and settings on this device. Everything still works if storage is blocked.
+// On a claude.ai page it also keeps a private copy with the player's own account, so an iPad and a PC share progress.
 const KEY = 'sky-adventure-1';
-const base = { name: 'Brayden', stars: 0, found: {}, zones: {}, plane: 'b747', paint: {}, done: {}, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {} };
+const base = { name: 'Brayden', stars: 0, found: {}, zones: {}, plane: 'b747', paint: {}, done: {}, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {}, reset: 0 };
+const fresh = () => JSON.parse(JSON.stringify(base));
 let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
-export const save = { ...base, ...d };
-let to; export function store() { clearTimeout(to); to = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } }, 150); }
-export function resetSave() { const n = save.name; Object.keys(save).forEach(k => delete save[k]); Object.assign(save, JSON.parse(JSON.stringify(base)), { name: n }); store(); }
+export const save = { ...fresh(), ...d };
+
+let to; export function store() {
+  clearTimeout(to); to = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } cloudSave(); }, 150);
+}
+export function resetSave() { const n = save.name; Object.keys(save).forEach(k => delete save[k]); Object.assign(save, fresh(), { name: n, reset: Date.now() }); store(); }
+
+// Joins two saves without ever losing a star or sticker (unless "Start over" was pressed after the other one was saved).
+export function mergeSave(o) {
+  if (!o || typeof o !== 'object') return false; const num = v => Number.isFinite(v) ? v : 0, obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  if (num(o.reset) < save.reset) return false;
+  if (num(o.reset) > save.reset) { const n = save.name; Object.assign(save, fresh(), { name: n, reset: o.reset }); }
+  const was = JSON.stringify(save);
+  save.stars = Math.max(save.stars, num(o.stars)); save.flights = Math.max(save.flights, num(o.flights)); save.help = Math.max(save.help, num(o.help));
+  for (const k of ['found', 'zones', 'unlocked']) save[k] = { ...obj(o[k]), ...save[k] };
+  for (const [k, v] of Object.entries(obj(o.done))) save.done[k] = typeof v === 'number' ? Math.max(num(save.done[k]), v) : save.done[k] ?? v;
+  save.paint = { ...obj(o.paint), ...save.paint };
+  if (typeof o.name === 'string' && o.name && save.name === base.name) save.name = o.name.slice(0, 14);
+  return JSON.stringify(save) !== was;
+}
+let doc = null, ready = false, sending = false, again = false, last = '', ct;
+function cloudSave() { if (!ready) return; clearTimeout(ct); ct = setTimeout(push, 2500); }
+async function push() {
+  if (sending) { again = true; return; } const s = JSON.stringify(save); if (s === last) return;
+  sending = true; try { await doc.set(JSON.parse(s)); last = s; } catch { } sending = false; if (again) { again = false; cloudSave(); }
+}
+export async function cloudStart(changed) {
+  try {
+    if (!globalThis.claude?.use) return; const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
+    doc = db.doc(`data/users/${id}/save`); let snap = await doc.get(); for (let i = 0; snap.metadata?.fromCache && i < 5; i++) { await new Promise(r => setTimeout(r, 1500)); snap = await doc.get(); } if (snap.metadata?.fromCache) return;
+    if (snap.exists) { last = JSON.stringify(snap.data()); if (mergeSave(JSON.parse(last))) changed(); } ready = true; store();
+  } catch { }
+}

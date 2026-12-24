@@ -50,6 +50,6 @@ export class Hangar {
   drag(dx) { this.ang += dx * .009; this.vel = dx * .009 * 30; }
   update(dt, w, h) {
     this.t += dt; this.pop = damp(this.pop, 1, 6, dt); this.vel = damp(this.vel, .28, 1.4, dt); this.ang += this.vel * dt; for (const g of [this.pivot, this.mir]) { g.rotation.y = this.ang; g.scale.set(1, g === this.mir ? -1 : 1, 1).multiplyScalar(lerp(.72, 1, this.pop)); } if (this.pl) { for (const s of this.pl.spin) s.o.rotation[s.ax] += dt * 1.4 * Math.sign(s.v); for (const [i, q] of this.pl.flap.entries()) q.rotation.z = Math.sin(this.t * 2.4) * .3 * (i ? -1 : 1); this.pl.tick?.(this.t * .5); }
-    const as = w / h, S = this.pl?.size || 20, port = as < .85, d = Math.max(S, 15) * (port ? 2.15 / Math.max(as, .5) * .92 : Math.max(2.35, 3.3 / as)); this.cam.aspect = as; this.cam.position.set(0, d * .23 + 1, d); this.cam.lookAt(0, S * .13, 0); this.cam.setViewOffset(w, h, 0, h * (port ? .11 : .085), w, h); this.cam.updateProjectionMatrix();
+    const as = w / h, S = this.pl?.size || 20, port = as < .85, d = Math.max(S, 15) * (port ? 2.15 / Math.max(as, .5) * .92 : Math.max(2.35, 3.3 / as)); this.cam.aspect = as; this.cam.position.set(0, d * .23 + 1, d); this.cam.lookAt(0, S * .13, 0); this.cam.setViewOffset(w, h, port ? 0 : -w * .1, h * (port ? .11 : .085), w, h); this.cam.updateProjectionMatrix();
   }
 }

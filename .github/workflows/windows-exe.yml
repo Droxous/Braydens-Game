@@ -1,0 +1,31 @@
+# Builds SkyAdventure.exe. Get it from the run page under "Artifacts".
+name: Windows exe
+on:
+  workflow_dispatch:
+  push:
+    paths: ['game/**', 'desktop/**', 'tools/test-exe.cjs', '.github/workflows/windows-exe.yml']
+concurrency:
+  group: windows-exe-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Start the exe and fly a plane
+        run: node tools/test-exe.cjs desktop/dist/SkyAdventure.exe screenshot.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshot, path: screenshot.png, if-no-files-found: ignore, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        with: { name: SkyAdventure-Windows, path: desktop/dist/SkyAdventure.exe, retention-days: 90 }
