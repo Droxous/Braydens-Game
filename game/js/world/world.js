@@ -73,9 +73,12 @@ export class World {
     m.count = L.length; L.forEach((o, i) => m.setColorAt(i, _c.set(['#e23b2e', '#ffcf33', '#f7f9fb', '#2f8bff', '#17191d', '#ffcf33', '#9aa3ad', '#31c46b'][i % 8]))); this.g.add(m);
     this.anim((t, dt) => { L.forEach((o, i) => { o.a += o.v * o.d * dt; const off = o.line + 4 * o.d * (o.ax ? 1 : -1), u = o.ax ? o.a : off, v = o.ax ? off : o.a, x = u * c + v * s, z = -u * s + v * c; if (!inside(x, z)) { o.d *= -1; o.a += o.v * o.d * dt * 3; } const dx = (o.ax ? c : s) * o.d, dz = (o.ax ? -s : c) * o.d; m.setMatrixAt(i, _m.compose(_p.set(x, this.h(x, z) + .3, z), _q.setFromAxisAngle(UP, Math.atan2(dx, dz)), _s.setScalar(1.15))); }); m.instanceMatrix.needsUpdate = true; });
   }
-  update(dt, cam, plane) {
-    this.t += dt; this.terrain.update(cam, dt); this.track?.update(dt, cam); if (this.bu) this.bu.uNight.value = this.sky.night; for (const f of this.anims) f(this.t, dt, plane, cam); this.honk = 0; for (const n of this.nightLights) n.visible = this.sky.night > .25;
-    const Q = this.q.lod; for (const s of this.sectors) s.m.visible = Math.hypot(cam.position.x - s.x, cam.position.z - s.z) - s.r < s.far * Q;
+  update(dt, cam, plane, cam2) { // cam2: the second player's view, on a split screen
+    this.t += dt; this.terrain.update(cam, dt, cam2); if (this.track) { const c = this.track, d = o => Math.hypot(o.position.x - c.cx, o.position.z - c.cz); c.update(dt, cam2 && d(cam2) < d(cam) ? cam2 : cam); } if (this.bu) this.bu.uNight.value = this.sky.night; for (const f of this.anims) f(this.t, dt, plane, cam); this.honk = 0; for (const n of this.nightLights) n.visible = this.sky.night > .25;
+    this.see(cam);
+  }
+  see(cam) { // what this camera needs
+    if (this.terrain.wu) this.terrain.water.position.set(Math.round(cam.position.x / 50) * 50, 0, Math.round(cam.position.z / 50) * 50); const Q = this.q.lod; for (const s of this.sectors) s.m.visible = Math.hypot(cam.position.x - s.x, cam.position.z - s.z) - s.r < s.far * Q;
   }
   dispose() { this.scene.remove(this.g); this.track?.dispose(); disposeTree(this.g); this.terrain.dispose(); }
 }

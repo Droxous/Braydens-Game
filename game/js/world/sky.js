@@ -36,6 +36,7 @@ export class Sky {
     this.hemi = new THREE.HemisphereLight('#fff', '#888', 1); scene.add(this.hemi); scene.fog = new THREE.FogExp2('#cfeafb', .0001);
     this.envScene = new THREE.Scene(); this.envDome = new THREE.Mesh(this.dome.geometry, this.dome.material); this.envDome.frustumCulled = false; this.envScene.add(this.envDome); this.pm = new THREE.PMREMGenerator(renderer); this.night = this.dim = 0; this.wx = null; this.buildClouds();
   }
+  dispose() { for (const o of [this.dome, this.clouds]) { o.geometry.dispose(); o.material.dispose(); } this.rt?.dispose(); this.pm.dispose(); this.sun.shadow.map?.dispose(); }
   buildClouds() {
     const n = this.q.clouds, per = 13, N = n * per, r = rng(77), g = new THREE.InstancedBufferGeometry(); g.index = new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 2, 1, 3]), 1); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3));
     this.cl = []; for (let i = 0; i < n; i++) { const c = { x: r() * 17000, z: r() * 17000, y: 620 + r() * 620, p: [] }, L = 170 + r() * 260, D = 120 + r() * 120; for (let k = 0; k < per; k++) { const a = (k / per) * 2 - 1, e = 1 - Math.abs(a) ** 1.7; c.p.push([a * L + (r() - .5) * 60, (r() ** 1.2) * 120 * e, (r() - .5) * D * 1.4, 85 + r() * 95 * (.45 + e), Math.floor(r() * 4), r()]); } this.cl.push(c); }

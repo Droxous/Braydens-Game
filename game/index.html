@@ -31,6 +31,7 @@
     </div>
     <div class="row">
       <button class="btn sun" id="b-cont" hidden><i data-i="play"></i><span>Keep playing</span></button>
+      <button class="btn grape" id="b-two" hidden><i data-i="two"></i><span>2 players</span></button>
       <button class="btn white" id="b-t-stickers"><i data-i="book"></i><span>Stickers</span></button>
       <button class="btn white" id="b-t-set"><i data-i="gear"></i><span>Grown-ups</span></button>
       <button class="btn white" id="b-quit" style="display:none"><i data-i="x"></i><span>Quit</span></button>
@@ -101,6 +102,22 @@
     </div>
   </section>
 
+  <section class="scr" id="two">
+    <header>
+      <button class="btn round white" id="b-2-back" aria-label="Main menu"><i data-i="home"></i></button>
+      <h1>Two players</h1>
+      <div id="k2" class="kinds"><button data-k="air"><i data-i="plane"></i><span>Fly</span></button><button data-k="car"><i data-i="car"></i><span>Drive</span></button><button data-k="boat"><i data-i="boat"></i><span>Sail</span></button></div>
+    </header>
+    <div id="vs"></div>
+    <div id="bot2">
+      <div id="g2"></div>
+      <div class="hrow">
+        <div id="z2"><button class="btn round white" id="b-z-prev" aria-label="Previous place"><i data-i="back"></i></button><em></em><b></b><button class="btn round white" id="b-z-next" aria-label="Next place"><i data-i="next"></i></button></div>
+        <button class="btn big coral" id="b-2-go"><span>Play!</span></button>
+      </div>
+    </div>
+  </section>
+
   <section class="scr" id="load">
     <div id="ticket">
       <div id="t-img"></div>
@@ -143,6 +160,22 @@
     <div id="found"><div class="stk"></div><div><small>New sticker!</small><h2></h2><p></p></div></div>
     <div id="result"></div>
     <div id="flash"></div>
+  </section>
+
+  <section class="scr" id="duo">
+    <div class="hf"><div class="arw"><i data-i="point"></i><b></b></div><div class="bg"><b></b><span></span></div><div class="tst"></div><div class="ck"></div></div>
+    <div class="hf"><div class="arw"><i data-i="point"></i><b></b></div><div class="bg"><b></b><span></span></div><div class="tst"></div><div class="ck"></div></div>
+    <div id="mid"><button class="btn white" id="b-2-menu"><i data-i="home"></i><span>Menu</span><kbd>Esc</kbd></button><div id="clk"></div><div id="bar"><i></i><i></i></div></div>
+  </section>
+
+  <section class="modal" id="over">
+    <div class="sheet">
+      <h1 id="o-t"></h1>
+      <p id="o-s"></p>
+      <div id="tally"><b></b><i data-i="trophy"></i><b></b></div>
+      <button class="btn big mint" id="b-o-go"><span>Play again</span></button>
+      <div class="row"><button class="btn sun" id="b-o-new"><i data-i="two"></i><span>New game</span></button><button class="btn sky" id="b-o-home"><i data-i="home"></i><span>Main menu</span></button></div>
+    </div>
   </section>
 
   <section class="modal" id="pause">

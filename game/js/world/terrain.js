@@ -113,11 +113,11 @@ float fg=1.-exp(-d*d*fd*fd);c=mix(c,fogC,fg);gl_FragColor=vec4(c,1.);
     });
     const g = new THREE.RingGeometry(.001, 34000, 64, 10).rotateX(-Math.PI / 2); this.water = new THREE.Mesh(g, m); this.water.frustumCulled = false; this.g.add(this.water);
   }
-  update(cam, dt) {
+  update(cam, dt, cam2) {
     const U = this.U; U.uT.value += dt; U.uNight.value = this.sky.night; const sk = this.sky;
     if (this.wu) { const w = this.wu; w.t.value += dt; w.bright.value = lerp(1, .2, sk.p?.night ?? sk.night) * (1 - .42 * sk.dim); w.fd.value = sk.scene.fog.density; w.fogC.value.copy(sk.scene.fog.color); this.water.position.set(Math.round(cam.position.x / 50) * 50, 0, Math.round(cam.position.z / 50) * 50); }
     let built = 0; const Q = this.q.lod; for (const c of this.chunks) {
-      const d = Math.hypot(Math.max(Math.abs(cam.position.x - c.cx) - c.cs / 2, 0), Math.max(Math.abs(cam.position.z - c.cz) - c.cs / 2, 0), cam.position.y * .7); let seg = d < 700 * Q ? 64 : d < 2000 * Q ? 32 : d < 4600 * Q ? 16 : 8;
+      const far = c1 => Math.hypot(Math.max(Math.abs(c1.position.x - c.cx) - c.cs / 2, 0), Math.max(Math.abs(c1.position.z - c.cz) - c.cs / 2, 0), c1.position.y * .7), d = cam2 ? Math.min(far(cam), far(cam2)) : far(cam); let seg = d < 700 * Q ? 64 : d < 2000 * Q ? 32 : d < 4600 * Q ? 16 : 8;
       if (seg !== c.seg) { if (seg < c.seg && d < (c.seg === 64 ? 850 : c.seg === 32 ? 2300 : 5000) * Q) continue; if (!c.lods[seg]) { if (built >= 2) continue; built++; } this.show(c, seg); }
     }
   }

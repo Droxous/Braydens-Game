@@ -15,7 +15,7 @@ export class Flight {
   update(dt, I, w) {
     const D = this.def, S = this.pos; this.cool -= dt; this.boostK = damp(this.boostK, I.boost ? 1 : 0, 3.2, dt);
     if (this.state === 'ground') return this.ground(dt, I, w); if (this.state === 'auto') return this.auto(dt, w);
-    const agile = D.turn, hov = D.hover; let tv = D.spd * (I.boost ? 1.95 : I.slow ? (hov ? 0 : .58) : 1); tv *= 1 - .22 * Math.sin(this.p); this.v = damp(this.v, tv, I.boost ? 1.5 : 1.1, dt);
+    const agile = D.turn * (this.agile || 1), hov = D.hover; let tv = D.spd * (this.mul || 1) * (I.boost ? 1.95 : I.slow ? (hov ? 0 : .58) : 1); tv *= 1 - .22 * Math.sin(this.p); this.v = damp(this.v, tv, I.boost ? 1.5 : 1.1, dt);
     let tx = I.x, ty = I.y; const ground = w.ground(S.x, S.z);
     // map edge: turn for home
     const R = Math.hypot(S.x, S.z); if (R > RADIUS) { const home = Math.atan2(S.x, S.z), d = wrapAngle(home - this.h), k = smooth(RADIUS, RADIUS + 500, R); if (Math.abs(d) > .5) { tx = lerp(tx, clamp(-d * 2, -1, 1), k); if (!this.edge) { this.edge = 1; this.ev('edge'); } } } else if (R < RADIUS - 300) this.edge = 0;

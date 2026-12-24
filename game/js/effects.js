@@ -24,6 +24,7 @@ class Ribbon {
 }
 export class Effects {
   constructor(scene) { this.a = new Pool(2600, false); this.b = new Pool(1300, true); this.r = [new Ribbon(), new Ribbon()]; scene.add(this.a.m, this.b.m, this.r[0].m, this.r[1].m); }
+  pair() { const L = [new Ribbon(), new Ribbon()]; this.a.m.parent.add(L[0].m, L[1].m); return L; } // wing ribbons for a second player
   puff(p, vx, vy, vz, life, s0, s1, col, a = .5, add = false, grav = 0, hard = false, drag = 0) { (add ? this.b : this.a).add(p.x, p.y, p.z, vx, vy, vz, life, s0, s1, col, a, grav, hard, drag); }
   splash(p, k = 1) { for (let i = 0; i < 26 * Math.min(k, 2); i++) { const a = Math.random() * TAU, s = (5 + Math.random() * 13) * k; this.puff(p, Math.cos(a) * s, (12 + Math.random() * 22) * Math.sqrt(k), Math.sin(a) * s, 1 + Math.random() * .7, 3 * k, 9 * k, i % 3 ? '#ffffff' : '#bfeaff', .75, false, 34); } }
   dust(p, col = '#d8c39a', k = 1) { for (let i = 0; i < 14; i++) { const a = Math.random() * TAU, s = (6 + Math.random() * 12) * k; this.puff(p, Math.cos(a) * s, 4 + Math.random() * 7, Math.sin(a) * s, .9 + Math.random() * .6, 4 * k, 15 * k, col, .5, false, 3, false, 1.4); } }
