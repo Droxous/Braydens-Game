@@ -1,9 +1,10 @@
-// Twelve places to fly. Each one describes its ground, its colours and what lives there.
+// Twelve of the fifteen places to explore (the other three are in zones2.js). Each one describes its ground, its colours and what lives there.
 import { THREE, Kit, kitMat, fbm, ridge, noise, cells, hash2, smooth, clamp, lerp, rng, TAU, wrapAngle, glowSprite, canvasTex } from '../util.js';
 import * as L from './landmarks.js';
 import { ANIMALS, wing } from './scenery.js';
 import { makePlane, planeById } from '../planes.js';
 import { save } from '../save.js';
+import { more } from './zones2.js';
 
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const set = (o, c) => { o[0] = c[0]; o[1] = c[1]; o[2] = c[2]; };
@@ -227,7 +228,7 @@ Z({
 
 /* ===== 10. Safari ===== */
 Z({
-  id: 'safari', name: 'Animal Safari', place: 'Kenya', lat: -2, lon: 37, time: 'day', tint: '#c9a13a', music: 'drums', sky: { day: { hor: '#f5e6c4', mid: '#86c0ec', hemiG: '#b0924a' } },
+  id: 'safari', dirt: '#c08a4e', name: 'Animal Safari', place: 'Kenya', lat: -2, lon: 37, time: 'day', tint: '#c9a13a', music: 'drums', sky: { day: { hor: '#f5e6c4', mid: '#86c0ec', hemiG: '#b0924a' } },
   fact: 'Elephants are the biggest animals that walk on land. They say hello with their trunks!', water: { deep: '#2f7f9a', shallow: '#5fb5a5' }, airport: { x: 1100, z: 3200, ry: .3, h: 44, color: '#31a04b', park: ['atr', 'cessna', 'c130', 'biplane'] },
   height(x, z) { let h = 42 + fbm(x / 1400, z / 1400, 4) * 44; const r = Math.hypot(x + 2300, z + 3100); h += 1350 * Math.pow(Math.max(0, 1 - r / 3000), 1.9) * (.9 + .2 * ridge(x / 700, z / 700, 3)); const l = Math.hypot((x - 200) / 1.5, z + 200) + noise(x / 240, z / 240) * 130; return l < 700 ? lerp(-8, h, smooth(300, 620, l)) : h; },
   color(x, z, h, sl, o) { const n = fbm(x / 340, z / 340, 3); set(o, C.sav); mx(o, C.sav2, .4 + n * 1.4); mx(o, C.field3, smooth(.08, .35, noise(x / 500 + 3, z / 500)) * .7); mx(o, C.lush, smooth(34, 10, h) * .8); mx(o, C.deep, smooth(150, 300, h) * smooth(700, 450, h) * .8); mx(o, C.stone, smooth(480, 680, h)); mx(o, C.snow, smooth(860, 980, h + n * 160)); mx(o, C.rock, smooth(.3, .5, sl) * .5); if (h < 2) set(o, hex('#a8945c')); },
@@ -245,7 +246,7 @@ Z({
 /* ===== 11. Dinosaurs ===== */
 const DV = [-2700, -2500];
 Z({
-  id: 'dinos', name: 'Dinosaur Island', place: 'Long, long ago', lat: -8, lon: -100, time: 'day', tint: '#5a9e3a', music: 'drums', sky: { day: { hor: '#e6f0cf', mid: '#7cc4d8', top: '#1f7fb8', fog: .000125 } },
+  id: 'dinos', dirt: '#a9774a', name: 'Dinosaur Island', place: 'Long, long ago', lat: -8, lon: -100, time: 'day', tint: '#5a9e3a', music: 'drums', sky: { day: { hor: '#e6f0cf', mid: '#7cc4d8', top: '#1f7fb8', fog: .000125 } },
   fact: 'Dinosaurs lived 66 million years ago. Birds are their great, great, great grandchildren!', water: { deep: '#0f6f8f', shallow: '#3fd6b0' }, airport: { x: 1500, z: 3100, ry: .45, h: 22, color: '#c9602a', park: ['c17', 'atr', 'cessna', 'c130'] },
   height(x, z) { const v = isle(x, z, -200, 200, 5300, .4, 1500); let h = land(v, 110, 1.3) + (v > 0 ? smooth(0, .3, v) * (fbm(x / 800, z / 800, 4) * 60 + 20) : 0); const r = Math.hypot(x - DV[0], z - DV[1]), t = Math.max(0, 1 - r / 1700); let c = 760 * Math.pow(t, 1.6) * (.85 + .25 * ridge(Math.atan2(x - DV[0], z - DV[1]) * 2.4, r / 900, 3)); if (r < 250) c = lerp(c, 520, smooth(250, 190, r)) - 110 * smooth(200, 130, r); h += c; const l = Math.hypot((x + 900) / 1.3, z - 700) + noise(x / 260, z / 260) * 150; if (l < 720) h = lerp(-8, h, smooth(320, 660, l)); for (const [cx, cz, R, H] of [[2600, -1700, 520, 260], [3100, -900, 330, 330], [1900, -2600, 380, 300]]) { const q = Math.hypot(x - cx, z - cz) + noise(x / 150, z / 150) * 130; h += H * smooth(R, R * .62, q); } return h; },
   color(x, z, h, sl, o) { const n = noise(x / 240, z / 240); set(o, C.jung2); mx(o, C.jung, .5 + n); mx(o, C.grass, smooth(.15, .4, noise(x / 700 + 2, z / 700))); mx(o, hex('#6d5f4c'), smooth(.24, .42, sl) * .85); const r = Math.hypot(x - DV[0], z - DV[1]); mx(o, C.lava, smooth(300, 480, h + n * 90) * smooth(1500, 700, r)); coast(o, h, sl, x, z); },
@@ -264,7 +265,7 @@ Z({
 /* ===== 12. Moon ===== */
 const CR = (() => { const r = rng(99), a = []; for (let i = 0; i < 130; i++) { const R = 60 + 900 * Math.pow(r(), 3.2); a.push([(r() * 2 - 1) * 9000, (r() * 2 - 1) * 9000, R]); } return a.filter(c => Math.hypot(c[0] - 700, c[1] - 1900) > c[2] + 1500); })();
 Z({
-  id: 'moon', name: 'The Moon', place: 'Outer space', lat: 40, lon: 60, time: 'space', tint: '#8a7dff', music: 'space', water: false, space: true, noClouds: true, grain: .9, lockTime: true,
+  id: 'moon', dirt: '#83868f', name: 'The Moon', place: 'Outer space', lat: 40, lon: 60, time: 'space', tint: '#8a7dff', music: 'space', water: false, space: true, noClouds: true, grain: .9, lockTime: true,
   fact: 'On the Moon you could jump six times higher! Footprints there last for millions of years.', airport: { x: 900, z: 2600, ry: .35, h: 40, color: '#8a5cff', moon: true }, sites: [{ x: -300, z: 300, r: 260, h: 34, blend: 260 }],
   height(x, z) { let h = 46 + fbm(x / 1500, z / 1500, 5) * 90; for (const [cx, cz, R] of CR) { const d = Math.hypot(x - cx, z - cz) / R; if (d < 1.7) { const dp = R * .3; h += d < 1 ? dp * (d * d - 1) + dp * .32 * smooth(.6, 1, d) : dp * .32 * smooth(1.7, 1, d); if (R > 420 && d < .22) h += R * .16 * (1 - d / .22); } } return h; },
   color(x, z, h, sl, o) { const n = fbm(x / 500, z / 500, 4); set(o, C.moon); mx(o, C.moon2, .4 + n * 1.5); mx(o, hex('#d5d7df'), smooth(.1, .4, noise(x / 160, z / 160)) * .35); mx(o, hex('#55575f'), smooth(.2, .5, sl) * .5); },
@@ -282,5 +283,6 @@ Z({
 });
 
 // river carving runs after everything else so rivers always cut cleanly
+ZONES.splice(1, 0, ...more({ herd, sailing, balloons, birds, traffic, town, spinner, railway, land, isle }));
 for (const z of ZONES) if (z.carve) { const h = z.height; z.height = (x, y) => z.carve(x, y, h(x, y)); }
 export const zoneById = id => ZONES.find(z => z.id === id) || ZONES[0];

@@ -1,10 +1,10 @@
 // Remembers stars, stickers and settings on this device. Everything still works if storage is blocked.
 // On a claude.ai page it also keeps a private copy with the player's own account, so an iPad and a PC share progress.
 const KEY = 'sky-adventure-1';
-const base = { name: 'Brayden', stars: 0, found: {}, zones: {}, plane: 'b747', paint: {}, done: {}, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {}, reset: 0 };
+const base = { name: 'Brayden', stars: 0, found: {}, zones: {}, plane: 'b747', last: { air: 'b747', car: 'super', boat: 'speed' }, seen: {}, paint: {}, done: {}, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {}, reset: 0 };
 const fresh = () => JSON.parse(JSON.stringify(base));
 let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
-export const save = { ...fresh(), ...d };
+export const save = { ...fresh(), ...d }; save.last = { ...base.last, ...save.last };
 
 let to; export function store() {
   clearTimeout(to); to = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { } cloudSave(); }, 150);

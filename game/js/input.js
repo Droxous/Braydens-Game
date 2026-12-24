@@ -5,9 +5,9 @@ export const input = { x: 0, y: 0, boost: false, slow: false, go: false, kind: n
 const keys = new Set(), press = new Map(); let hold = { boost: false, slow: false }, sx = 0, sy = 0, act = () => { }, pad = null, last = {};
 export const onAction = f => { act = f; };
 export const setHold = (k, v) => { hold[k] = v; };
-const MAP = { KeyF: 'action', Enter: 'action', KeyE: 'action', KeyR: 'trick', KeyT: 'trick', KeyC: 'camera', KeyX: 'smoke', KeyL: 'land', KeyM: 'map', KeyP: 'pause', Escape: 'pause', KeyN: 'sky', KeyH: 'hangar', KeyV: 'buddies' };
+const MAP = { KeyF: 'action', Enter: 'action', KeyE: 'action', KeyR: 'trick', KeyT: 'trick', KeyC: 'camera', KeyX: 'smoke', KeyL: 'land', KeyM: 'map', KeyP: 'pause', Escape: 'pause', KeyN: 'sky', KeyH: 'home', KeyG: 'pause', KeyV: 'swap', Tab: 'swap', KeyB: 'buddies' };
 let playing = () => false; export const setPlaying = f => { playing = f; };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (playing()) { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code)) e.preventDefault(); input.kind = 'keys'; } keys.add(e.code); if (!e.repeat && MAP[e.code]) act(MAP[e.code]); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (playing()) { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Tab'].includes(e.code)) e.preventDefault(); input.kind = 'keys'; } keys.add(e.code); if (!e.repeat && MAP[e.code]) act(MAP[e.code]); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); hold = { boost: false, slow: false }; sx = sy = 0; });
 export function bindStick(zone, base, knob) {
   let id = null, ox = 0, oy = 0; const R = () => base.offsetWidth * .36 || 60;
@@ -18,7 +18,7 @@ export function bindStick(zone, base, knob) {
 }
 export function pollPad(nav) { // returns true while a controller is steering
   const g = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected && p.buttons.length > 9); pad = g || null; if (!g) return false; const b = i => !!g.buttons[i]?.pressed, edge = (i, n) => { const v = b(i); if (v && !last[i]) n(); last[i] = v; };
-  if (playing()) { edge(1, () => act('action')); edge(2, () => act('trick')); edge(3, () => act('camera')); edge(4, () => act('smoke')); edge(5, () => act('land')); edge(8, () => act('map')); edge(9, () => act('pause')); edge(0, () => { }); } else { edge(0, () => nav('ok')); edge(1, () => nav('back')); edge(12, () => nav('up')); edge(13, () => nav('down')); edge(14, () => nav('left')); edge(15, () => nav('right')); edge(9, () => nav('back')); const ax = Math.abs(g.axes[0]) > .6 ? Math.sign(g.axes[0]) : 0, ay = Math.abs(g.axes[1]) > .6 ? Math.sign(g.axes[1]) : 0; if (ax !== last.ax && ax) nav(ax > 0 ? 'right' : 'left'); if (ay !== last.ay && ay) nav(ay > 0 ? 'down' : 'up'); last.ax = ax; last.ay = ay; }
+  if (playing()) { edge(1, () => act('action')); edge(2, () => act('trick')); edge(3, () => act('camera')); edge(4, () => act('swap')); edge(5, () => act('land')); edge(8, () => act('map')); edge(9, () => act('pause')); edge(0, () => { }); } else { edge(0, () => nav('ok')); edge(1, () => nav('back')); edge(12, () => nav('up')); edge(13, () => nav('down')); edge(14, () => nav('left')); edge(15, () => nav('right')); edge(9, () => nav('back')); const ax = Math.abs(g.axes[0]) > .6 ? Math.sign(g.axes[0]) : 0, ay = Math.abs(g.axes[1]) > .6 ? Math.sign(g.axes[1]) : 0; if (ax !== last.ax && ax) nav(ax > 0 ? 'right' : 'left'); if (ay !== last.ay && ay) nav(ay > 0 ? 'down' : 'up'); last.ax = ax; last.ay = ay; }
   return true;
 }
 let kx = 0, ky = 0;

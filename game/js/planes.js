@@ -2,7 +2,7 @@
 import { THREE, Kit, surface, mirrorX, canvasTex, clamp, lerp, smooth, TAU, rng } from './util.js';
 import { PB, shade, wingPaint, milWing, finPaint, airline, military, cockpit, airliner, camo, MARKS, LOGOS } from './planebuilder.js';
 
-const pal = (base, accent, accent2, more) => ({ base, accent, accent2, ...more });
+export const pal = (base, accent, accent2, more) => ({ base, accent, accent2, ...more });
 const WHITE = '#f7f9fb';
 
 /* ---------- fighter helper ---------- */
@@ -274,7 +274,7 @@ export const paintSwatch = i => i ? [PAINTS[i].base, PAINTS[i].accent] : null;
 export function makePlane(def, { paint = 0, name = 'Brayden' } = {}) {
   let q = def.o.pal, o = { L: def.o.L, ...def.o };
   if (paint && PAINTS[paint]) { const c = PAINTS[paint]; q = { ...c, belly: shade(c.base, -.18), wing: shade(c.base, -.04), nac: c.accent, tail: c.accent, repaint: true }; o.metal = c.metal ?? o.metal; o.rough = c.rough ?? Math.min(o.rough ?? .38, .4); }
-  const p = new PB(o, q, name.slice(0, 12)); const src = def.build; src(p);
-  const r = p.finish(); r.def = def; r.half = r.size / 2; return r;
+  const p = new PB(o, q, name.slice(0, 12)); if (def.prep) def.prep(p); const src = def.build; src(p);
+  const r = p.finish(); r.def = def; r.half = r.size / 2; def.after?.(p, r); return r;
 }
 export const planeById = id => PLANES.find(p => p.id === id) || PLANES[0];

@@ -2,8 +2,8 @@
 import sys, json, glob, os, math
 from PIL import Image, ImageDraw, ImageFilter
 A, G = sys.argv[1:3]; I = os.path.join(G, 'img'); os.makedirs(I, exist_ok=True)
-Z = 'islands newyork europe egypt canyon everest northpole japan australia safari dinos moon'.split()
-P = sorted(glob.glob(f'{A}/plane-*.png')); s = Image.new('RGBA', (9 * 260, 5 * 162), (0, 0, 0, 0))
+Z = 'islands speedway pirates toys newyork europe egypt canyon everest northpole japan australia safari dinos moon'.split()
+P = sorted(glob.glob(f'{A}/plane-*.png')); s = Image.new('RGBA', (9 * 260, math.ceil(len(P) / 9) * 162), (0, 0, 0, 0))
 for i, f in enumerate(P): s.alpha_composite(Image.open(f).convert('RGBA').resize((260, 162), Image.LANCZOS), (i % 9 * 260, i // 9 * 162))
 s.save(f'{I}/planes.webp', quality=84, method=6)
 L = []

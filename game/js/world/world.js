@@ -3,6 +3,7 @@ import { THREE, Kit, kitMat, rng, noise, clamp, lerp, smooth, TAU, canvasTex, gl
 import { Terrain, SIZE } from './terrain.js';
 import { TREES } from './scenery.js';
 import { makeAirport } from './airport.js';
+import { roadside } from './roadside.js';
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), UP = new THREE.Vector3(0, 1, 0);
 export const RADIUS = 5900;
 
@@ -22,14 +23,24 @@ else diffuseColor.rgb*=.82;`)
 }
 
 export class World {
-  constructor(scene, sky, zone, q) { this.scene = scene; this.sky = sky; this.zone = zone; this.q = q; this.g = new THREE.Group(); this.anims = []; this.spots = []; this.cells = new Map(); this.bl = []; this.sectors = []; this.r = rng(zone.seed || 5); this.t = 0; this.dyn = []; this.nightLights = []; }
+  constructor(scene, sky, zone, q) { this.scene = scene; this.sky = sky; this.zone = zone; this.q = q; this.g = new THREE.Group(); this.anims = []; this.spots = []; this.cells = new Map(); this.bl = []; this.sectors = []; this.r = rng(zone.seed || 5); this.t = 0; this.dyn = []; this.nightLights = []; this.decks = new Map(); this.loops = []; this.ramps = []; }
   async build(progress) {
     const z = this.zone; this.scene.add(this.g); z.flats = [...(z.flat0 || [])]; const A = z.airport; if (A) z.flats.push({ x: A.x, z: A.z, hx: 235, hz: 1080, ry: A.ry, h: A.h, blend: A.blend || 380 }); for (const f of z.sites || []) z.flats.push(f);
     this.terrain = new Terrain(z, this.q, this.sky); await this.terrain.generate(progress); this.g.add(this.terrain.g);
-    if (A) this.airport = makeAirport(this, A); z.build(this); this.finishBuildings(); progress(1);
+    if (A) this.airport = makeAirport(this, A); z.build(this); roadside(this); this.finishBuildings(); progress(1);
   }
   h(x, z) { return this.terrain.heightAt(x, z); }
   ground(x, z) { const h = this.h(x, z); return this.zone.water === false ? h : Math.max(h, 0); }
+  wet(x, z) { return this.zone.water !== false && this.h(x, z) < -.5; }
+  // what a wheel stands on: the ground, or a ramp that is not far above it
+  floor(x, z, y = 1e9) { let g = this.ground(x, z); const L = this.decks.get(Math.floor(x / 100) * 1000 + Math.floor(z / 100)); if (L) for (const d of L) { const dx = x - d.x, dz = z - d.z, lx = dx * d.c - dz * d.s, lz = dx * d.s + dz * d.c; if (Math.abs(lx) > d.w || Math.abs(lz) > d.l) continue; const t = d.y + d.h * Math.pow(1 - Math.abs(lz) / d.l, 1.15); if (t > g && y > t - 7) g = t; } return g; }
+  // a jump you can take from both sides
+  ramp(x, z, ry, { w = 9, l = 30, h = 8, y, col = ['#ff8a1f', '#ffffff'] } = {}) {
+    const d = { x, z, w, l, h, y: y ?? this.ground(x, z), c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(w, l); for (let i = Math.floor((x - R) / 100); i <= (x + R) / 100; i++) for (let j = Math.floor((z - R) / 100); j <= (z + R) / 100; j++) { const k = i * 1000 + j; (this.decks.get(k) || this.decks.set(k, []).get(k)).push(d); } this.ramps.push(d);
+    const k = new Kit(), n = 8, H = i => h * Math.pow(i / n, 1.15); for (const q of [1, -1]) for (let i = 0; i < n; i++) { const z0 = q * l * (1 - i / n), z1 = q * l * (1 - (i + 1) / n), a = H(i), b = H(i + 1), m = (z0 + z1) / 2, L = Math.hypot(z1 - z0, b - a); k.cbox(w * 2, .5, L + .1, col[i % 2], 0, (a + b) / 2 - .2, m, q * Math.atan2(b - a, l / n)); for (const e of [1, -1]) k.box(.7, a + 6.1, l / n, '#3b4660', e * (w - .4), -6, m); } this.put(k, x, z, { y: d.y, ry }); return d;
+  }
+  // drive in at the bottom, go all the way round
+  loopRing(x, z, ry, R = 26, col = '#ff5648') { const y = this.ground(x, z) + .3, L = { x, z, ry, R, y, w: 15, off: clamp((this.terrain.road?.w || 13) * .64, 9, 12), c: Math.cos(ry), s: Math.sin(ry) }; this.loops.push(L); const k = new Kit(), n = 44; for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU, sd = lerp(-L.off, L.off, (i + .5) / n), Y = R - Math.cos(a) * (R + .5), Z = -Math.sin(a) * (R + .5); k.cbox(15, 1, TAU * R / n + .7, i % 2 ? col : '#ffffff', sd, Y, Z, a); for (const e of [1, -1]) k.cbox(.9, 2.6, TAU * R / n + .9, '#ffd12e', sd + e * 7.6, Y + Math.cos(a) * .9, Z + Math.sin(a) * .9, a); } for (const e of [1, -1]) k.bar([e * 23, -4, 0], [e * 9, R * 2 + 1, 0], 1.4, '#3b4660', 8); this.put(k, x, z, { y, ry }); return L; }
   add(o) { this.g.add(o); return o; }
   // put a Kit (or mesh) on the ground. sink keeps feet buried on slopes
   put(k, x, z, { y, ry = 0, s = 1, sink = 0, cast = true } = {}) { const m = k instanceof Kit ? k.mesh() : k; m.position.set(x, (y ?? this.ground(x, z)) - sink, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = cast; m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh) o.castShadow = cast; }); this.g.add(m); return m; }
@@ -50,7 +61,8 @@ export class World {
     while (made < count && tries++ < count * 14) { const x = cx + (r() * 2 - 1) * area, z = cz + (r() * 2 - 1) * area, h = this.h(x, z); if (r() > test(x, z, h)) continue; if (this.blocked(x, z)) continue; made++; const t = T[Math.floor(r() * T.length)], k = t + '|' + Math.floor(x / S) + '|' + Math.floor(z / S); (buckets.get(k) || buckets.set(k, []).get(k)).push([x, h - 1, z, r() * TAU, lerp(scale[0], scale[1], r())]); }
     for (const [k, L] of buckets) { const t = TREES[k.split('|')[0]], m = new THREE.InstancedMesh(t.geo(), kitMat(), L.length), tint = t.tint || .16; L.forEach((a, i) => { m.setMatrixAt(i, _m.compose(_p.set(a[0], a[1], a[2]), _q.setFromAxisAngle(UP, a[3]), _s.set(a[4], a[4] * lerp(.85, 1.2, r()), a[4]))); const v = 1 - tint + r() * tint * 2; m.setColorAt(i, _c.setRGB(v * lerp(.94, 1.06, r()), v, v * .97)); }); m.computeBoundingSphere(); m.castShadow = this.q.treeShadow; m.geometry.userData.keep = true; this.g.add(m); this.sectors.push({ m, x: m.boundingSphere.center.x, z: m.boundingSphere.center.z, r: m.boundingSphere.radius, far: t.far || 4200 }); }
   }
-  blocked(x, z) { for (const f of this.zone.flats) if (!f.trees && this.terrain.flatW(f, x, z) > .93) return true; const L = this.cells.get(Math.floor(x / 200) * 1000 + Math.floor(z / 200)); if (L) for (const b of L) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hx + 5 && Math.abs(dx * b.s + dz * b.c) < b.hz + 5) return true; } return false; }
+  blocked(x, z) { if (this.terrain.roadAt(x, z) < 70) { const R = this.terrain.road; if (R.near(x, z).d < R.w + 20) return true; } for (const f of this.zone.flats) if (!f.trees && this.terrain.flatW(f, x, z) > .93) return true; const L = this.cells.get(Math.floor(x / 200) * 1000 + Math.floor(z / 200)); if (L) for (const b of L) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hx + 5 && Math.abs(dx * b.s + dz * b.c) < b.hz + 5) return true; } return false; }
+  nearHit(x, z, r) { return !!this.hit(_p.set(x, this.ground(x, z) + 4, z), r); }
   night(o) { this.nightLights.push(o); }
   // cars that follow the street grid
   cars(n, inside) {
@@ -60,7 +72,7 @@ export class World {
     this.anim((t, dt) => { L.forEach((o, i) => { o.a += o.v * o.d * dt; const off = o.line + 4 * o.d * (o.ax ? 1 : -1), u = o.ax ? o.a : off, v = o.ax ? off : o.a, x = u * c + v * s, z = -u * s + v * c; if (!inside(x, z)) { o.d *= -1; o.a += o.v * o.d * dt * 3; } const dx = (o.ax ? c : s) * o.d, dz = (o.ax ? -s : c) * o.d; m.setMatrixAt(i, _m.compose(_p.set(x, this.h(x, z) + .3, z), _q.setFromAxisAngle(UP, Math.atan2(dx, dz)), _s.setScalar(1.15))); }); m.instanceMatrix.needsUpdate = true; });
   }
   update(dt, cam, plane) {
-    this.t += dt; this.terrain.update(cam, dt); if (this.bu) this.bu.uNight.value = this.sky.night; for (const f of this.anims) f(this.t, dt, plane, cam); for (const n of this.nightLights) n.visible = this.sky.night > .25;
+    this.t += dt; this.terrain.update(cam, dt); if (this.bu) this.bu.uNight.value = this.sky.night; for (const f of this.anims) f(this.t, dt, plane, cam); this.honk = 0; for (const n of this.nightLights) n.visible = this.sky.night > .25;
     const Q = this.q.lod; for (const s of this.sectors) s.m.visible = Math.hypot(cam.position.x - s.x, cam.position.z - s.z) - s.r < s.far * Q;
   }
   dispose() { this.scene.remove(this.g); disposeTree(this.g); this.terrain.dispose(); }

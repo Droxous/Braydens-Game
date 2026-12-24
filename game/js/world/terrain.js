@@ -1,6 +1,7 @@
 // The ground: a height grid turned into distance-based chunks, coloured by a map texture, plus the sea.
 import { THREE, clamp, lerp, smooth, noise } from '../util.js';
 import { detailTex, waveTex } from './textures.js';
+import { ROUTES, Route } from './routes.js';
 export const SIZE = 14000;
 const tick = () => new Promise(r => setTimeout(r));
 
@@ -16,7 +17,7 @@ export class Terrain {
     const N = this.N, W = N + 1, H = this.H = new Float32Array(W * W), zc = this.z; let last = performance.now(); const S = SIZE;
     const breathe = async p => { if (performance.now() - last > 24) { progress(p); await tick(); last = performance.now(); } };
     for (let j = 0; j < W; j++) { for (let i = 0; i < W; i++) H[j * W + i] = this.rawH((i / N - .5) * S, (j / N - .5) * S); await breathe(j / W * .45); }
-    const col = new Uint8Array(N * N * 4), nor = new Uint8Array(N * N * 4), cs = S / N, o = [0, 0, 0, 0], wide = Math.max(2, Math.round(60 / cs)) , hasW = zc.water !== false, A = zc.airport, air = A && zc.flats.find(f => f.x === A.x && f.z === A.z);
+    this.layRoad(); const col = new Uint8Array(N * N * 4), nor = new Uint8Array(N * N * 4), cs = S / N, o = [0, 0, 0, 0], wide = Math.max(2, Math.round(60 / cs)) , hasW = zc.water !== false, A = zc.airport, air = A && zc.flats.find(f => f.x === A.x && f.z === A.z);
     for (let j = 0; j < N; j++) {
       for (let i = 0; i < N; i++) {
         const a = H[j * W + i], b = H[j * W + i + 1], c = H[(j + 1) * W + i], d = H[(j + 1) * W + i + 1], h = (a + b + c + d) / 4, dx = (a + c - b - d) / 2 / cs, dz = (a + b - c - d) / 2 / cs, l = Math.sqrt(dx * dx + dz * dz + 1), sl = 1 - 1 / l;
@@ -30,16 +31,29 @@ export class Terrain {
     this.colT = T(col, true); this.norT = T(nor); this.colData = col;
     this.material(); this.buildChunks(); if (zc.apron !== false) this.buildApron(); if (hasW) this.buildWater(); progress(.95); await tick();
   }
+  // the road: smooth the ground under it and remember how far every spot is from its middle line
+  layRoad() {
+    const D = ROUTES[this.z.id] || {}, N = this.N, W = N + 1, H = this.H, cs = SIZE / N; this.routes = {}; if (D.boat) (this.routes.boat = new Route(D.boat, null, true)).paint(N, SIZE, 100, (i, j, s, d) => { const k = j * W + i; H[k] = Math.min(H[k], lerp(-8, H[k], smooth(34 + cs * .7, 94, d))); }); if (!D.car) return;
+    const R = this.road = this.routes.car = new Route(D.car, (x, z) => this.heightAt(x, z)), t = new Uint8Array(N * N * 4).fill(255), A = this.z.airport && this.z.flats.find(f => f.x === this.z.airport.x && f.z === this.z.airport.z); this.roadD = new Uint8Array(W * W).fill(255);
+    R.paint(N, SIZE, 150, (i, j, side, d, y) => { const k = j * W + i, a = R.w + 6 + cs * 1.45, w = 1 - smooth(a, a + 92, d), af = A ? 1 - smooth(.94, .999, this.flatW(A, (i / N - .5) * SIZE, (j / N - .5) * SIZE)) : 1; H[k] = lerp(H[k], y, w * af); this.roadD[k] = Math.min(254, d); });
+    R.P.forEach(p => { p.y = this.heightAt(p.x, p.z); }); const wide = 48, px = new Map();
+    // texture cells sit half a step away from the height grid
+    for (const p of R.P) { const u = Math.floor((p.x / SIZE + .5) * N), v = Math.floor((p.z / SIZE + .5) * N), r = Math.ceil(110 / cs); for (let j = Math.max(0, v - r); j <= Math.min(N - 1, v + r); j++) for (let i = Math.max(0, u - r); i <= Math.min(N - 1, u + r); i++) { const dx = ((i + .5) / N - .5) * SIZE - p.x, dz = ((j + .5) / N - .5) * SIZE - p.z, d = dx * dx + dz * dz, k = j * N + i, o = px.get(k); if (!o || d < o[0]) px.set(k, [d, -dx * p.tz + dz * p.tx]); } }
+    for (const [k, [d, s]] of px) { const q = Math.sqrt(d); t[k * 4] = clamp(s / wide * .5 + .5) * 255; t[k * 4 + 1] = Math.min(255, q * 2); }
+    const T = this.roadT = new THREE.DataTexture(t, N, N, THREE.RGBAFormat); T.magFilter = T.minFilter = THREE.LinearFilter; T.needsUpdate = true;
+  }
+  // rough distance to the road, for keeping trees off it
+  roadAt(x, z) { if (!this.roadD) return 255; const N = this.N, i = Math.round((x / SIZE + .5) * N), j = Math.round((z / SIZE + .5) * N); return i < 0 || j < 0 || i > N || j > N ? 255 : this.roadD[j * (N + 1) + i]; }
   heightAt(x, z) {
     const N = this.N, W = N + 1, u = (x / SIZE + .5) * N, v = (z / SIZE + .5) * N; if (u < 0 || v < 0 || u >= N || v >= N) return Math.min(this.z.height(x, z), 400);
     const i = u | 0, j = v | 0, fx = u - i, fz = v - j, H = this.H, k = j * W + i; return (H[k] * (1 - fx) + H[k + 1] * fx) * (1 - fz) + (H[k + W] * (1 - fx) + H[k + W + 1] * fx) * fz;
   }
   slopeAt(x, z) { const e = 14; return Math.hypot(this.heightAt(x + e, z) - this.heightAt(x - e, z), this.heightAt(x, z + e) - this.heightAt(x, z - e)) / (2 * e); }
   material() {
-    const z = this.z, G = z.grid || {}, U = this.U = { colT: { value: this.colT }, norT: { value: this.norT }, det: { value: detailTex() }, uS: { value: SIZE }, uT: { value: 0 }, uNight: { value: 0 }, uGrid: { value: new THREE.Vector4(G.B || 0, G.road || 16, Math.cos(G.ry || 0), Math.sin(G.ry || 0)) }, uBands: { value: z.bands || 0 }, uGrain: { value: z.grain ?? 1 }, uSnowR: { value: z.sparkle || 0 } };
+    const z = this.z, G = z.grid || {}, U = this.U = { colT: { value: this.colT }, norT: { value: this.norT }, det: { value: detailTex() }, uS: { value: SIZE }, uT: { value: 0 }, uNight: { value: 0 }, uGrid: { value: new THREE.Vector4(G.B || 0, G.road || 16, Math.cos(G.ry || 0), Math.sin(G.ry || 0)) }, uBands: { value: z.bands || 0 }, uGrain: { value: z.grain ?? 1 }, uSnowR: { value: z.sparkle || 0 }, roadT: { value: this.roadT || null }, uRoad: { value: new THREE.Vector4(this.road ? this.road.w : 0, z.dirt ? 1 : 0, 0, 0) }, uRoadC: { value: new THREE.Color(z.dirt || '#4d5058') }, uRoadE: { value: new THREE.Color(z.edge || '#f4f1e6') } };
     const m = this.mat = new THREE.MeshLambertMaterial({ color: '#fff' }); m.onBeforeCompile = s => {
       Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform sampler2D colT,norT,det;uniform float uS,uT,uNight,uBands,uGrain,uSnowR;uniform vec4 uGrid;vec3 gN;float gRoad;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform sampler2D colT,norT,det;uniform float uS,uT,uNight,uBands,uGrain,uSnowR;uniform vec4 uGrid,uRoad;uniform sampler2D roadT;uniform vec3 uRoadC,uRoadE;vec3 gN;float gRoad;')
         .replace('#include <map_fragment>', `vec2 q=vW.xz/uS+.5;vec4 tc=texture2D(colT,q);vec3 nt=texture2D(norT,q).xyz;gN=normalize(vec3(nt.x*2.-1.,max(nt.z,.05),nt.y*2.-1.));float cd=length(cameraPosition-vW);
 float d1=texture2D(det,vW.xz/19.).r,d2=texture2D(det,vW.xz/93.).g,d3=texture2D(det,vW.xz/610.).g;float nr=1.-smoothstep(140.,900.,cd);
 float dt=1.+((d1-.5)*.62*nr+(d2-.5)*.46+(d3-.5)*.34)*uGrain;vec3 gc=tc.rgb*dt;gc=mix(vec3(dot(gc,vec3(.3,.59,.11))),gc,.87)*1.1;float steep=1.-gN.y;
@@ -49,6 +63,9 @@ gc+=uSnowR*smoothstep(.72,.9,d1)*nr*.18;gRoad=0.;
 if(uGrid.x>0.&&tc.a>.35){vec2 r=vec2(vW.x*uGrid.z-vW.z*uGrid.w,vW.x*uGrid.w+vW.z*uGrid.z);vec2 f=abs(fract(r/uGrid.x)-.5)*uGrid.x;vec2 e=uGrid.x*.5-f;float n=min(e.x,e.y),al=e.x<e.y?r.y:r.x,ot=max(e.x,e.y),aa=.15+cd*.0022,w=uGrid.y*.5;
  float rd=1.-smoothstep(w-aa,w+aa,n),wk=1.-smoothstep(w+4.-aa,w+4.+aa,n);gc=mix(gc,vec3(.44,.45,.46)*(.9+d1*.2),wk);vec3 as=vec3(.085,.09,.1)*(.8+d1*.45);float fd=1.-smoothstep(250.,900.,cd);
  float dash=step(.5,fract(al/9.))*(1.-smoothstep(.22,.22+aa,n))*step(w+3.,ot);float zb=step(.5,fract(n/1.6))*smoothstep(w+1.,w+1.5,ot)*(1.-smoothstep(w+4.,w+4.5,ot));as=mix(as,vec3(.9,.78,.35),dash*fd);as=mix(as,vec3(.75),zb*fd*.8);gc=mix(gc,as,rd);gRoad=rd;}
+if(uRoad.x>0.){vec4 rt=texture2D(roadT,q);if(rt.g<.36){float sd=(rt.r-.5)*96.,ad=abs(sd),w=uRoad.x,aa=.2+cd*.0024;float rd=1.-smoothstep(w-aa,w+aa,ad),sh=1.-smoothstep(w,w+9.+d2*5.,ad);
+ gc=mix(gc,gc*.55+uRoadC*.4,sh*.7);vec3 as=uRoadC*(.8+d1*.42);float fd=1.-smoothstep(500.,2200.,cd);if(uRoad.y<.5){float e=smoothstep(w-1.9-aa,w-1.9+aa,ad)*(1.-smoothstep(w-.9-aa,w-.9+aa,ad));as=mix(as,uRoadE,e*fd*.9);}else{float r=exp(-pow((ad-w*.42)/1.7,2.));as*=1.-r*.2;as*=.82+.36*d2;}
+ gc=mix(gc,as,rd);gRoad=max(gRoad,rd*.5*(1.-uRoad.y));}}
 diffuseColor.rgb=gc;`)
         .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize((viewMatrix*vec4(gN,0.)).xyz);vec3 nonPerturbedNormal=normal;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.62,.25)*gRoad*uNight*.42;');
@@ -98,5 +115,5 @@ float fg=1.-exp(-d*d*fd*fd);c=mix(c,fogC,fg);gl_FragColor=vec4(c,1.);
       if (seg !== c.seg) { if (seg < c.seg && d < (c.seg === 64 ? 850 : c.seg === 32 ? 2300 : 5000) * Q) continue; if (!c.lods[seg]) { if (built >= 2) continue; built++; } this.show(c, seg); }
     }
   }
-  dispose() { this.g.traverse(o => { o.geometry?.dispose(); }); this.mat.dispose(); this.colT.dispose(); this.norT.dispose(); this.water?.material.dispose(); }
+  dispose() { this.g.traverse(o => { o.geometry?.dispose(); }); this.mat.dispose(); this.colT.dispose(); this.norT.dispose(); this.roadT?.dispose(); this.water?.material.dispose(); }
 }
