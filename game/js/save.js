@@ -19,7 +19,7 @@ export function mergeSave(o) {
   const was = JSON.stringify(save);
   save.stars = Math.max(save.stars, num(o.stars)); save.flights = Math.max(save.flights, num(o.flights)); save.help = Math.max(save.help, num(o.help));
   for (const k of ['found', 'zones', 'unlocked']) save[k] = { ...obj(o[k]), ...save[k] };
-  for (const [k, v] of Object.entries(obj(o.done))) save.done[k] = typeof v === 'number' ? Math.max(num(save.done[k]), v) : save.done[k] ?? v;
+  for (const [k, v] of Object.entries(obj(o.done))) save.done[k] = typeof v === 'number' ? /best$/.test(k) && save.done[k] ? Math.min(save.done[k], v) : Math.max(num(save.done[k]), v) : save.done[k] ?? v;
   save.paint = { ...obj(o.paint), ...save.paint };
   if (typeof o.name === 'string' && o.name && save.name === base.name) save.name = o.name.slice(0, 14);
   return JSON.stringify(save) !== was;
