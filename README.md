@@ -37,13 +37,15 @@ The pilot's name, sound and picture quality are under **Grown-ups**.
 
 ## Build the Windows exe
 
-Each push that changes the game builds and tests `SkyAdventure.exe` on GitHub: open **Actions**, pick the latest **Windows exe** run and download it from **Artifacts**. To build it yourself:
+On a computer with [Node.js](https://nodejs.org):
 
 ```
 cd desktop
 npm install
 npm run dist
 ```
+
+The exe lands in `desktop/dist`. GitHub can also build and test it: once this is on the main branch, open **Actions** → **Windows exe** → **Run workflow**, then download it from **Artifacts** on the finished run.
 
 ## Folders
 

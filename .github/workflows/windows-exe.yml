@@ -2,8 +2,6 @@
 name: Windows exe
 on:
   workflow_dispatch:
-  push:
-    paths: ['game/**', 'desktop/**', 'tools/test-exe.cjs', '.github/workflows/windows-exe.yml']
 concurrency:
   group: windows-exe-${{ github.ref }}
   cancel-in-progress: true
