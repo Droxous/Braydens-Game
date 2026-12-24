@@ -1,7 +1,7 @@
 // Touch joystick, mouse drag, keyboard and game controller, all feeding the same five numbers.
 import { clamp } from './util.js';
 import { save } from './save.js';
-export const input = { x: 0, y: 0, boost: false, slow: false, go: false, kind: 'touch', stick: null };
+export const input = { x: 0, y: 0, boost: false, slow: false, go: false, kind: navigator.maxTouchPoints > 0 || matchMedia('(any-pointer:coarse)').matches ? 'touch' : 'keys', stick: null };
 const keys = new Set(), press = new Map(); let hold = { boost: false, slow: false }, sx = 0, sy = 0, act = () => { }, pad = null, last = {};
 export const onAction = f => { act = f; };
 export const setHold = (k, v) => { hold[k] = v; };
