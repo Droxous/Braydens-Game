@@ -13,11 +13,17 @@ A 3D flying game for kids. Pick from 45 aircraft and fly around 12 zones, from N
 |---|---|
 | Windows | Run `SkyAdventure.exe`. No install and no internet needed. |
 | Browser | Put the `game` folder on any web host, or run `npx serve game` and open the address it prints. |
-| iPad | Open the web address in Safari, then Share → Add to Home Screen to play full screen and offline. |
+| iPad | Open the web address in Safari, then Share → Add to Home Screen, and play from the new icon. It fills the screen and works offline. |
 
 Opening `game/index.html` by double-clicking it won't work, because browsers block that. Use one of the ways above.
 
 Windows may say "Windows protected your PC" the first time, because the exe isn't signed. Choose **More info**, then **Run anyway**.
+
+### Host it on github.io
+
+In the repository's **Settings → Pages**, choose **Deploy from a branch**, then **main** and **/ (root)**. The game appears at `https://<your-username>.github.io/braydens-game/`. GitHub only offers this for public repositories, or private ones on a paid plan. The site itself is always public.
+
+On an iPad, play from the Home Screen icon and not the browser's full-screen mode: iPads close that mode whenever someone swipes down.
 
 ## Controls
 
