@@ -1,7 +1,7 @@
 // Remembers stars, stickers and settings on this device. Everything still works if storage is blocked.
 // On a claude.ai page it also keeps a private copy with the player's own account, so an iPad and a PC share progress.
 const KEY = 'sky-adventure-1';
-const base = { name: 'Captain', stars: 0, found: {}, zones: {}, plane: 'b747', last: { air: 'b747', car: 'super', boat: 'speed' }, seen: {}, paint: {}, done: {}, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {}, reset: 0 };
+const base = { name: 'Captain', stars: 0, found: {}, zones: {}, plane: 'b747', last: { air: 'b747', car: 'super', boat: 'speed' }, seen: {}, paint: {}, done: {}, jobs: {}, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {}, reset: 0 };
 const fresh = () => JSON.parse(JSON.stringify(base));
 let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
 export const save = { ...fresh(), ...d }; save.last = { ...base.last, ...save.last };
@@ -23,7 +23,7 @@ export function mergeSave(o) {
   save.stars = Math.max(save.stars, num(o.stars)); save.flights = Math.max(save.flights, num(o.flights)); save.help = Math.max(save.help, num(o.help));
   for (const k of ['found', 'zones', 'unlocked']) save[k] = { ...obj(o[k]), ...save[k] };
   for (const [k, v] of Object.entries(obj(o.done))) save.done[k] = typeof v === 'number' ? /best$/.test(k) && save.done[k] ? Math.min(save.done[k], v) : Math.max(num(save.done[k]), v) : save.done[k] ?? v;
-  save.paint = { ...obj(o.paint), ...save.paint };
+  save.paint = { ...obj(o.paint), ...save.paint }; for (const [k, v] of Object.entries(obj(o.jobs))) save.jobs[k] = Math.max(num(save.jobs[k]), num(v));
   if (typeof o.name === 'string' && o.name && save.name === base.name) save.name = o.name.slice(0, 14);
   return JSON.stringify(save) !== was;
 }
