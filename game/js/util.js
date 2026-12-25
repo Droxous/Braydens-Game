@@ -73,12 +73,12 @@ export class Kit {
     const flip = _m.determinant() < 0; _n3.getNormalMatrix(_m);
     const P0 = geo.attributes.position, N0 = geo.attributes.normal, base = this.p.length / 3;
     let c0, c1, lo, hi;
-    if (Array.isArray(color)) { c0 = new THREE.Color(color[0]); c1 = new THREE.Color(color[1]); geo.boundingBox || geo.computeBoundingBox(); lo = geo.boundingBox.min.y; hi = geo.boundingBox.max.y; } else c0 = _c.set(color).clone();
+    if (Array.isArray(color)) { c0 = new THREE.Color(color[0]); c1 = new THREE.Color(color[1]); geo.boundingBox || geo.computeBoundingBox(); lo = geo.boundingBox.min.y; hi = geo.boundingBox.max.y; } else if (color) c0 = _c.set(color).clone(); const K0 = color ? null : geo.attributes.color; // no color: keep the ones it has
     for (let i = 0; i < P0.count; i++) {
       _v.fromBufferAttribute(P0, i); const t = c1 ? (_v.y - lo) / (hi - lo || 1) : 0;
       _v.applyMatrix4(_m); this.p.push(_v.x, _v.y, _v.z);
       _v.fromBufferAttribute(N0, i).applyMatrix3(_n3).normalize(); this.n.push(_v.x, _v.y, _v.z);
-      if (c1) { _c.copy(c0).lerp(c1, t); this.c.push(_c.r, _c.g, _c.b); } else this.c.push(c0.r, c0.g, c0.b);
+      if (K0) this.c.push(K0.getX(i), K0.getY(i), K0.getZ(i)); else if (c1) { _c.copy(c0).lerp(c1, t); this.c.push(_c.r, _c.g, _c.b); } else this.c.push(c0.r, c0.g, c0.b);
     }
     const I = geo.index; const cnt = I ? I.count : P0.count;
     for (let i = 0; i < cnt; i += 3) {

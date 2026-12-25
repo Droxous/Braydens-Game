@@ -22,6 +22,7 @@
 
 <main id="ui" data-scr="boot">
   <section class="scr" id="title">
+    <div id="fest"></div>
     <div id="logo"></div>
     <div id="modes">
       <button class="mode sky" data-k="air"><span class="pth"></span><b>Fly</b></button>
@@ -32,6 +33,7 @@
     </div>
     <div class="row">
       <button class="btn sun" id="b-cont" hidden><i data-i="play"></i><span>Keep playing</span></button>
+      <button class="btn coral" id="b-today"><i data-i="gift"></i><span>Surprise</span></button>
       <button class="btn grape" id="b-two" hidden><i data-i="two"></i><span>2 players</span></button>
       <button class="btn white" id="b-t-stickers"><i data-i="book"></i><span>Album</span></button>
       <button class="btn white" id="b-t-set"><i data-i="gear"></i><span>Grown-ups</span></button>
@@ -252,9 +254,25 @@
 
   <section class="modal" id="stickers">
     <div class="sheet wide">
-      <div class="mh"><div class="seg" id="stk-tabs"><button data-t="stk" class="on"><i data-i="book"></i>Stickers</button><button data-t="pic"><i data-i="camera"></i>Photos</button></div><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
+      <div class="mh"><div class="seg" id="stk-tabs"><button data-t="stk" class="on"><i data-i="book"></i>Stickers</button><button data-t="pic"><i data-i="camera"></i>Photos</button><button data-t="day"><i data-i="gift"></i>Days</button></div><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
       <div id="book"></div>
       <div id="pics" hidden></div>
+      <div id="days" hidden></div>
+    </div>
+  </section>
+
+  <section class="modal" id="today">
+    <div id="td-box">
+      <button id="td-gift" aria-label="Open the surprise"></button>
+      <div class="sheet" id="td-card">
+        <div class="mh"><h1 id="td-h"></h1><button class="btn round white" id="td-cal" aria-label="All badges"><i data-i="trophy"></i></button><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
+        <div class="tdg">
+          <div id="td-img"><img id="td-thing" alt="" draggable="false"><span class="pth" id="td-ride"></span></div>
+          <div class="tdt"><h2 id="td-t"></h2><p id="td-l"></p><div id="td-chips"></div></div>
+          <div id="td-win"><span id="td-b"></span><p id="td-bt"></p></div>
+          <button class="btn mint big" id="td-go"><i data-i="play"></i><span>Go!</span></button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -268,6 +286,8 @@
     <div class="sheet">
       <div class="mh"><h1>Grown-ups</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
       <label class="field">Player's name<input id="i-name" maxlength="12" autocomplete="off" spellcheck="false"></label>
+      <div class="field">Birthday<div class="sel"><select id="i-bm" aria-label="Month"></select><select id="i-bd" aria-label="Day"></select></div></div>
+      <div class="field">Holiday parties<div class="sel"><select id="i-party" aria-label="Holiday parties"></select></div></div>
       <div id="toggles"></div>
       <div class="field">Picture quality<div class="seg" id="qual"></div></div>
       <div class="field" id="keys"><span>Keyboard</span><p>Arrows or WASD steer. <kbd>Space</kbd> turbo. <kbd>Shift</kbd> slow or back up. <kbd>R</kbd> trick. <kbd>F</kbd> action. <kbd>V</kbd> swap plane, car, boat. <kbd>C</kbd> view. <kbd>O</kbd> photo. <kbd>E</kbd> hop out. <kbd>L</kbd> land. <kbd>Esc</kbd> menu. A game controller works too.</p></div>

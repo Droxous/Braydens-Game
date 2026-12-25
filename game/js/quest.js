@@ -35,6 +35,7 @@ export class Quest {
   marks() { const L = this.step?.marks?.(this) || [], g = this.goal(); if (g) L.push([g.x, g.z, 11, '#ff5648']); return L; }
   help(I) { const s = this.step; if (this.w.zone.under) { const g = this.goal(); this.f.mul = g && g.distanceTo(this.f.pos) > 420 ? 1.6 : 1; } if (!s || s.help === false) return; if (s.help) return s.help(this, I); if (!this.gnd && s.goal) aimHelp(this, I, .4); }
   hit() { }
+  shot(o) { this.step?.shot?.(this, o); } // a photo was taken
   fire(kind) { const s = this.step; return s?.fire ? s.fire(this, kind) !== false : false; }
   end(fast) { if (this.gone) return; this.d.end?.(this); const s = this.step; if (!this.done) s?.stop?.(this); this.f.guide = false; this.f.mul = 1; this.ui.hint(''); this.ui.talk(null); if (!this.done) this.release(); if (fast) this.dispose(); else { this.after = 9; this.step = null; } }
   dispose() { if (this.gone) return; this.gone = true; this.d.dispose?.(this); for (const b of this.solids) b.y1 = -1e6; this.ms.g.remove(this.g); disposeTree(this.g); if (this.ms.old === this) this.ms.old = null; if (this.ms.job === this) this.ms.job = null; }
