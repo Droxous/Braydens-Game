@@ -29,7 +29,7 @@ export const IPAD = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.p
 export const possessive = n => n + (/s$/i.test(n) ? '’' : '’s');
 export const isOpen = d => !d.unlock || !d.story && save.stars >= d.unlock || !!save.unlocked[d.id] || (d.xmas && new Date().getMonth() === 11);
 export const thumbCss = (id, pics) => { const d = planeById(id); return d.design && pics ? `background:url(${pics.plane(d)}) center/cover` : `background-position:${thumbPos(d.id)}`; };
-export const thumbPos = id => { const i = PLANES.findIndex(p => p.id === id); return `${(i % 9) / 8 * 100}% ${Math.floor(i / 9) / 8 * 100}%`; };
+export const thumbPos = id => { const i = PLANES.findIndex(p => p.id === id); return `${(i % 9) / 8 * 100}% ${Math.floor(i / 9) / 10 * 100}%`; }; // img/planes.webp: 9 x 11 pictures
 const stkStyle = id => { const i = STICKERS.findIndex(s => s[0] === id), C = 10, R = Math.ceil(STICKERS.length / C); return i < 0 ? '' : `background-image:url(img/stickers.webp);background-size:${C * 100}% ${R * 100}%;background-position:${(i % C) / (C - 1) * 100}% ${R > 1 ? Math.floor(i / C) / (R - 1) * 100 : 0}%`; };
 export class UI {
   constructor(on) {

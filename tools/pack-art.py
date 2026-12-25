@@ -2,7 +2,7 @@
 import sys, json, glob, os, math
 from PIL import Image, ImageDraw, ImageFilter
 A, G = sys.argv[1:3]; I = os.path.join(G, 'img'); os.makedirs(I, exist_ok=True)
-Z = 'islands speedway pirates toys newyork europe egypt canyon everest northpole japan australia safari dinos reef cape orbit moon mars saturn'.split()
+Z = 'islands speedway pirates toys newyork europe egypt canyon everest northpole japan australia safari dinos reef cape orbit moon mars saturn sport valley candy jungle ghost home'.split()
 P = sorted(glob.glob(f'{A}/plane-*.png')); s = Image.new('RGBA', (9 * 260, math.ceil(len(P) / 9) * 162), (0, 0, 0, 0))
 for i, f in enumerate(P): s.alpha_composite(Image.open(f).convert('RGBA').resize((260, 162), Image.LANCZOS), (i % 9 * 260, i // 9 * 162))
 s.save(f'{I}/planes.webp', quality=84, method=6)
@@ -19,8 +19,9 @@ open(os.path.join(G, 'js/stickers.js'), 'w').write('// Made by tools/pack-art.py
 for z in Z: Image.open(f'{A}/zone-{z}.png').convert('RGB').resize((960, 600), Image.LANCZOS).save(f'{I}/zone-{z}.webp', quality=80, method=6)
 # the cards of the adventures, and the big picture on the title screen: three of them in slanted slices
 def card(f, box=None, size=(720, 450)): im = Image.open(f'{A}/{f}.png').convert('RGB'); return im.crop(box or (0, 0, *im.size)).resize(size, Image.LANCZOS)
-for k, box in dict(story=None, space=(120, 0, 1080, 600), sea=(300, 90, 1200, 653), train=(180, 60, 1068, 615), show=(200, 0, 1120, 575), tower=(150, 20, 1200, 676)).items(): card('adv-' + k, box).save(f'{I}/adv-{k}.webp', quality=80, method=6)
-card('maker').save(f'{I}/maker.webp', quality=82, method=6)
+for k, box in dict(story=None, space=(120, 0, 1080, 600), sea=(300, 90, 1200, 653), train=(180, 60, 1068, 615), show=(200, 0, 1120, 575), tower=(150, 20, 1200, 676), soccer=(0, 0, 1200, 750), smash=(0, 0, 1200, 750), build=(120, 60, 1200, 735), farm=(0, 0, 1200, 750), school=(120, 60, 1200, 735), wild=(40, 60, 1144, 750), rainbow=(100, 50, 1100, 675)).items(): card('adv-' + k, box).save(f'{I}/adv-{k}.webp', quality=80, method=6)
+card('maker').save(f'{I}/maker.webp', quality=82, method=6); card('zone-passport', (230, 60, 1430, 810)).save(f'{I}/adv-world.webp', quality=80, method=6)
+for k, f, box in [('makecar', 'makecar', (180, 120, 1012, 640)), ('makeboat', 'makeboat', (270, 120, 1006, 580)), ('pilot', 'pilot', (60, 60, 1140, 735)), ('island', 'zone-home', (0, 180, 1312, 1000))]: card(f, box).save(f'{I}/{k}.webp', quality=82, method=6)
 W, H, k, sl, a, b = 1280, 800, 2, 90, 400, 900; big = Image.new('RGB', (W, H), (255, 255, 255))
 for f, x, y, h, x0, x1 in [('space', 470, 50, 700, 0, a), ('story', 600, 0, 750, a, b), ('sea', 326, 90, 640, b, W)]: # picture, corner and height of the part, slice from .. to
     w = x1 - x0 + (sl if x1 < W else 0); im = card('adv-' + f, (x, y, x + round(w * h / H), y + h), (w, H)); c = Image.new('RGB', (W, H)); c.paste(im, (x0, 0)); m = Image.new('L', (W * k, H * k), 0); L0, R0 = (x0 + 7 if x0 else -99), (x1 - 7 if x1 < W else W + 99)
