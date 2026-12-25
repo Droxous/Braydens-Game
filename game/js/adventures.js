@@ -8,12 +8,14 @@ import { SPACE } from './space.js';
 import { SEA } from './sea.js';
 import { TRAIN } from './rail.js';
 import { SHOW } from './show.js';
+import { TOWER } from './tower.js';
 const $ = s => document.querySelector(s);
 export const ADV = [
   { id: 'space', name: 'Space trip', say: 'Blast off to Mars and Saturn!', col: '#5b34c4', parts: SPACE },
   { id: 'sea', name: 'Under the sea', say: 'Whales, sharks and sunken treasure!', col: '#0f8fc4', parts: SEA },
   { id: 'train', name: 'Train driver', say: 'Drive four real trains! Choo choo!', col: '#c9402a', parts: TRAIN },
-  { id: 'show', name: 'Air show', say: 'Tricks, smoke and fireworks!', col: '#e0457b', parts: SHOW }
+  { id: 'show', name: 'Air show', say: 'Tricks, smoke and fireworks!', col: '#e0457b', parts: SHOW },
+  { id: 'tower', name: 'Control tower', say: 'Guide every plane to the right gate!', col: '#1f7ae6', parts: TOWER }
 ];
 export const partKey = (a, p) => `${a.id}:${p.id}`;
 export const partOf = key => { for (const a of ADV) { const i = a.parts.findIndex(p => partKey(a, p) === key); if (i >= 0) return [a, i]; } return null; };
@@ -33,7 +35,7 @@ export class Adventures {
     const a = this.a = ADV.find(a => a.id === id); document.querySelectorAll('.ac').forEach(b => { const q = b.dataset.v === id; b.classList.toggle('on', q); if (q) { const l = $('#alist'); l.scrollLeft = b.offsetLeft - l.offsetLeft - l.clientWidth / 2 + b.offsetWidth / 2; } });
     $('#apath').innerHTML = a.parts.map((p, i) => { const s = save.adv[partKey(a, p)] || 0; return `<button data-i="${i}" class="${s ? 'dn' : ''}" aria-label="${p.name}"><b>${i + 1}</b><span class="ts">${[1, 2, 3].map(k => `<i class="${k <= s ? 'y' : ''}">${icon('star')}</i>`).join('')}</span></button>`; }).join('<u></u>'); this.part(nextIn(a), true); if (!quiet) say(`${a.name}! ${a.say}`, true);
   }
-  part(i, quiet) { this.i = i; const p = this.a.parts[i]; document.querySelectorAll('#apath button').forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }); $('#a-name').textContent = this.a.parts.length > 1 ? p.name : this.a.name; $('#a-say').textContent = this.a.parts.length > 1 ? zoneById(p.zone)?.name || p.place || '' : this.a.say; this.on.zone(zoneById(p.zone) || zoneById('islands')); if (!quiet) say(p.name, true); }
+  part(i, quiet) { this.i = i; const p = this.a.parts[i]; document.querySelectorAll('#apath button').forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }); $('#a-name').textContent = this.a.parts.length > 1 ? p.name : this.a.name; $('#a-say').textContent = this.a.parts.length > 1 ? p.place || zoneById(p.zone)?.name || '' : this.a.say; this.on.zone(p.zone ? zoneById(p.zone) : null); if (!quiet) say(p.name, true); }
   step(d) { const L = ADV, i = L.indexOf(this.a); this.pick(L[(i + d + L.length) % L.length].id); }
   stepPart(d) { const n = this.a.parts.length; this.part((this.i + d + n) % n); }
   go() { this.on.play(this.a, this.i); }

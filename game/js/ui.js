@@ -115,6 +115,7 @@ export class UI {
   nav(d) {
     if (this.scr === 'build' && !this.modal) return this.on.buildKey(d); if (!/^(left|right|up|down|ok|back)$/.test(d)) return;
     const kf = $('#ui'); if (this.modal) { if (this.modal === 'over' && performance.now() - this.openT < 900) return; if (d === 'back') return this.modal === 'over' ? this.on.over() : this.modal === 'pause' ? this.on.resume() : (sfx.tap(), this.close()); return this.walk(`#${this.modal} button, #${this.modal} input`, d); }
+    if (this.scr === 'tower') return this.on.towerKey(d);
     if (this.scr === 'two') return d === 'back' ? $('#b-2-back').click() : this.walk('#two button', d);
     if (this.shopOn && this.scr === 'hangar') return d === 'back' ? $('#b-done').click() : this.walk('#shop button', d);
     if (this.makeOn && this.scr === 'hangar') return d === 'back' ? $('#b-h-back').click() : this.walk('#maker button', d);
