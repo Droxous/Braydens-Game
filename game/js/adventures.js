@@ -10,6 +10,7 @@ import { TRAIN } from './rail.js';
 import { SHOW } from './show.js';
 import { TOWER } from './tower.js';
 import { STORY } from './story.js';
+import { RAINBOW } from './story2.js';
 import { SCHOOL } from './school.js';
 import { SOCCER } from './soccer.js';
 import { CRASH } from './crash.js';
@@ -21,6 +22,7 @@ const $ = s => document.querySelector(s);
 export const GROUPS = [['tale', 'Stories', 'book'], ['work', 'Jobs', 'cap'], ['fun', 'Games', 'trophy']];
 export const ADV = [
   { id: 'story', name: 'Star story', say: 'Catch silly Professor Pickle and bring the ten golden stars home!', col: '#6a2fb0', g: 'tale', parts: STORY },
+  { id: 'rainbow', name: 'Rainbow story', say: 'Grumpy Baron Broccoli took all the colors! Win back the seven rainbow candies!', col: '#ff4d8d', g: 'tale', parts: RAINBOW },
   { id: 'space', name: 'Space trip', say: 'Blast off to Mars and Saturn!', col: '#5b34c4', g: 'tale', parts: SPACE },
   { id: 'sea', name: 'Under the sea', say: 'Whales, sharks and sunken treasure!', col: '#0f8fc4', g: 'tale', parts: SEA },
   { id: 'school', name: 'Pilot school', say: 'Learn to fly, and get a real pilot license!', col: '#2f8bff', g: 'work', parts: SCHOOL },

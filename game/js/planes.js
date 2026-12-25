@@ -3,6 +3,7 @@ import { THREE, Kit, surface, mirrorX, canvasTex, clamp, lerp, smooth, TAU, rng 
 import { PB, shade, wingPaint, milWing, finPaint, airline, military, cockpit, airliner, camo, MARKS, LOGOS } from './planebuilder.js';
 import { look, lookPal, dress } from './paint.js';
 import { pickleGuy } from './jobkit.js';
+import { baronGuy } from './cast.js';
 
 export const pal = (base, accent, accent2, more) => ({ base, accent, accent2, ...more });
 const WHITE = '#f7f9fb';
@@ -280,6 +281,19 @@ add('pickle', 'fun', 'Pickle Copter', 'Professor Pickle built it from a giant cu
   k.cyl(.16, .24, 4.3, '#cfd6dd', 0, 1.7, 8.9, 10).ball(.34, Y, 0, 6.2, 8.9, 1, .8, 1, 12); p.rotor(0, 5.95, 8.9, 5.3, 4, { col: P }); p.prop(0, .5, 14.2, 1.7, 3, { col: P, spin: Y, back: true });
   k.extrude([[-10.6, 1.3], [-12.2, 4.2], [-14, 4.6], [-13.4, .8]], .26, P, 0, 0, 0, 0, Math.PI / 2); for (const s of [1, -1]) { k.at(0, .4, 0, 0, 0, -s * 1.45, 1, q => q.extrude([[-10.4, .5], [-12.4, 3.6], [-13.8, 3.8], [-13.2, .5]], .22, P, 0, 0, 0, 0, Math.PI / 2)); k.bar([s * 1.6, -3, 2.6], [s * 1.6, -3, 10.4], .15, P, 8).bar([s * 1.2, -1.6, 4.2], [s * 1.6, -3, 4], .11, Y, 6).bar([s * 1.2, -1.6, 9], [s * 1.6, -3, 9.2], .11, Y, 6).ball(.2, P, s * 1.6, -3, 2.6, 1, 1, 1, 8).ball(.2, P, s * 1.6, -3, 10.4, 1, 1, 1, 8); }
   p.topY = 6.2; p.tips = [new THREE.Vector3(3.6, .5, 13), new THREE.Vector3(-3.6, .5, 13)]; p.gear([], -3.15);
+});
+
+// Baron Broccoli's flying vegetable: you get it when the rainbow story is done
+add('broc', 'fun', 'Broccoli Blimp', 'Baron Broccoli grew it in his own garden. It is full of vitamins!', { spd: 96, turn: 1.3, snd: 'heli', act: 'star', hover: true, tall: 2, unlock: 999, story: 'rainbow story' }, { L: 17, span: 15, D: 7, pal: pal('#3f8f35', '#c0397a', '#ffd12e'), rough: .55, metal: 0, noLights: true, disp: 20 }, p => {
+  const k = p.k, A = '#2f7d2c', B = '#5cb648', C = '#86d765', S = ['#7dbb4a', '#c2ea86'], M = '#c0397a', Y = '#ffd12e'; k.ball(1, A, 0, 6.4, 8.2, 6, 3.5, 7.2, 26);
+  for (let i = 0; i < 74; i++) { const u = 1 - (i + .5) / 74 * 1.3, a = i * 2.39996, q = Math.sqrt(Math.max(0, 1 - u * u)), r = 1.35 + (i * 7 % 5) * .13; k.ball(r, i % 3 ? [A, B] : [B, C], Math.cos(a) * q * 5.6, 6.5 + u * 3.7, 8.2 + Math.sin(a) * q * 6.8, 1, .92, 1, 9); }
+  k.lathe([[.1, -3.1], [1.5, -3], [1.95, -2.3], [1.75, -.6], [1.9, 1.4], [2.9, 3.3], [3.6, 5]], S, 0, 0, 8.4, 24); for (const [a, l] of [[.5, 3.6], [2.2, 3.4], [3.9, 3.6], [5.4, 3.3]]) k.bar([Math.cos(a) * 1.6, 1.2, 8.4 + Math.sin(a) * 1.6], [Math.cos(a) * l, 4.6, 8.4 + Math.sin(a) * l * 1.2], .62, S, 9, .9);
+  k.torus(1.86, .2, Y, 0, .9, 8.4, Math.PI / 2, 0, 0, 26).torus(1.98, .22, M, 0, -2.2, 8.4, Math.PI / 2, 0, 0, 26); for (const s of [1, -1]) k.at(s * 1.72, -.8, 8.4, 0, -s * Math.PI / 2, 0, 1, q => q.cyl(.62, .62, .2, '#8fe0ff', 0, 0, 0, 18, Math.PI / 2).torus(.66, .13, Y, 0, 0, .1, 0, 0, 0, 18));
+  // a balcony at the front for the pilot
+  k.lathe([[.1, -1.7], [1.3, -1.6], [1.9, -.7], [2, .1], [1.85, .1], [1.7, -.6], [.1, -.9]], M, 0, 0, 5.4, 22).torus(1.93, .13, Y, 0, .12, 5.4, Math.PI / 2, 0, 0, 26); k.at(0, -.95, 5.5, 0, 0, 0, 1.12, q => baronGuy(q, 1));
+  // leaves for a tail, and carrots with propellers
+  for (const [x, y, rz] of [[0, 8.2, 0], [2.6, 5.8, -1.35], [-2.6, 5.8, 1.35]]) k.at(x, y, 13.8, 0, 0, rz, 1, q => q.extrude([[0, 0], [1.9, 1.3], [2.7, 3.2], [1.9, 4.9], [.2, 4.3], [-1.2, 1.9]].map(([u, v]) => [-u, v]), .34, ['#4c9a35', '#a4e070'], 0, 0, 0, 0, Math.PI / 2)); for (const s of [1, -1]) { k.bar([s * 1.6, -.6, 9.6], [s * 4.3, .2, 9.6], .22, Y, 8).cone(.95, 4.4, ['#ff7a1f', '#ffa24a'], s * 4.6, .2, 8.6, 16, Math.PI / 2).ball(.94, '#ff7a1f', s * 4.6, .2, 8.6, 1, 1, .5, 14); for (let i = 0; i < 4; i++) k.cone(.2, 1.3, '#4cae3a', s * 4.6 + Math.cos(i * 1.57) * .3, .2 + Math.sin(i * 1.57) * .3, 8.4, 6, -Math.PI / 2); p.prop(s * 4.6, .2, 7.2, 1.7, 3, { col: '#a4e070', spin: Y }); }
+  p.topY = 10.4; p.tips = [new THREE.Vector3(5.4, 5, 13), new THREE.Vector3(-5.4, 5, 13)]; p.gear([], -3.2);
 });
 
 /* ---------- paint shop ---------- */
