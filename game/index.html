@@ -33,7 +33,7 @@
     <div class="row">
       <button class="btn sun" id="b-cont" hidden><i data-i="play"></i><span>Keep playing</span></button>
       <button class="btn grape" id="b-two" hidden><i data-i="two"></i><span>2 players</span></button>
-      <button class="btn white" id="b-t-stickers"><i data-i="book"></i><span>Stickers</span></button>
+      <button class="btn white" id="b-t-stickers"><i data-i="book"></i><span>Album</span></button>
       <button class="btn white" id="b-t-set"><i data-i="gear"></i><span>Grown-ups</span></button>
       <button class="btn white" id="b-quit" style="display:none"><i data-i="x"></i><span>Quit</span></button>
     </div>
@@ -159,7 +159,8 @@
     <div id="htr">
       <canvas id="mini" width="300" height="300"></canvas>
       <div class="tools">
-        <button class="btn round tiny white" data-a="camera" aria-label="Change view"><i data-i="camera"></i><kbd>C</kbd></button>
+        <button class="btn round tiny white" data-a="camera" aria-label="Change view"><i data-i="eye"></i><kbd>C</kbd></button>
+        <button class="btn round tiny white" data-a="photo" aria-label="Take a photo"><i data-i="camera"></i><kbd>O</kbd></button>
       </div>
     </div>
     <div id="hbr">
@@ -176,6 +177,17 @@
     <div id="found"><div class="stk"></div><div><small>New sticker!</small><h2></h2><p></p></div></div>
     <div id="result"></div>
     <div id="flash"></div>
+  </section>
+
+  <section class="scr" id="photo">
+    <div id="ph-drag"></div>
+    <div id="ph-frame"><i></i><i></i><i></i><i></i><div id="ph-box"></div><div id="ph-tag"><span></span><b class="ts"></b></div></div>
+    <div id="ph-tip">Drag to look around!</div>
+    <button class="btn white" id="ph-x"><i data-i="back"></i><span>Back</span></button>
+    <div id="ph-z"><button class="btn round white" id="ph-in" aria-label="Zoom in"><i data-i="plus"></i></button><button class="btn round white" id="ph-out" aria-label="Zoom out"><i data-i="minus"></i></button></div>
+    <button class="btn sky" id="ph-self"><i data-i="person"></i><span>Selfie</span></button>
+    <button id="ph-go" aria-label="Take the picture"><i data-i="camera"></i></button>
+    <div id="pola" class="pola"><small id="po-n"></small><img id="po-img" alt="" draggable="false"><h2 id="po-t"></h2><span class="ts" id="po-s"></span><p id="po-f"></p><div class="row"><button class="btn white" id="po-more"><i data-i="camera"></i><span>One more</span></button><button class="btn mint" id="po-ok"><i data-i="play"></i><span>Keep playing</span></button></div></div>
   </section>
 
   <section class="scr" id="duo">
@@ -205,7 +217,7 @@
         <button class="tile" id="b-p-plane"><i data-i="plane"></i><span>Change plane</span></button>
         <button class="tile" id="b-p-paint"><i data-i="brush"></i><span>Paint shop</span></button>
         <button class="tile" id="b-p-map"><i data-i="globe"></i><span>World map</span></button>
-        <button class="tile" id="b-p-stickers"><i data-i="book"></i><span>Stickers</span></button>
+        <button class="tile" id="b-p-stickers"><i data-i="book"></i><span>Album</span></button>
         <button class="tile" data-tg="sky"><i data-i="moon"></i><span>Night</span></button>
         <button class="tile" data-tg="weather"><i data-i="rain"></i><span>Rain</span></button>
         <button class="tile" data-tg="buddies"><i data-i="buddies"></i><span>Buddies</span></button>
@@ -216,9 +228,16 @@
 
   <section class="modal" id="stickers">
     <div class="sheet wide">
-      <div class="mh"><h1>Stickers</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
+      <div class="mh"><div class="seg" id="stk-tabs"><button data-t="stk" class="on"><i data-i="book"></i>Stickers</button><button data-t="pic"><i data-i="camera"></i>Photos</button></div><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
       <div id="book"></div>
+      <div id="pics" hidden></div>
     </div>
+  </section>
+
+  <section class="modal" id="shot">
+    <button class="btn round white" id="sv-l" aria-label="Previous"><i data-i="back"></i></button>
+    <div class="pola"><img id="sv-img" alt="" draggable="false"><h2 id="sv-t"></h2><span class="ts" id="sv-s"></span><p id="sv-f"></p><div class="row"><button class="btn small white" id="sv-del"><i data-i="trash"></i></button><button class="btn mint" data-close><span>Close</span></button></div></div>
+    <button class="btn round white" id="sv-r" aria-label="Next"><i data-i="next"></i></button>
   </section>
 
   <section class="modal" id="settings">
@@ -227,7 +246,7 @@
       <label class="field">Player's name<input id="i-name" maxlength="12" autocomplete="off" spellcheck="false"></label>
       <div id="toggles"></div>
       <div class="field">Picture quality<div class="seg" id="qual"></div></div>
-      <div class="field" id="keys"><span>Keyboard</span><p>Arrows or WASD steer. <kbd>Space</kbd> turbo. <kbd>Shift</kbd> slow or back up. <kbd>R</kbd> trick. <kbd>F</kbd> action. <kbd>V</kbd> swap plane, car, boat. <kbd>C</kbd> view. <kbd>L</kbd> land. <kbd>Esc</kbd> menu. A game controller works too.</p></div>
+      <div class="field" id="keys"><span>Keyboard</span><p>Arrows or WASD steer. <kbd>Space</kbd> turbo. <kbd>Shift</kbd> slow or back up. <kbd>R</kbd> trick. <kbd>F</kbd> action. <kbd>V</kbd> swap plane, car, boat. <kbd>C</kbd> view. <kbd>O</kbd> photo. <kbd>E</kbd> hop out. <kbd>L</kbd> land. <kbd>Esc</kbd> menu. A game controller works too.</p></div>
       <div class="row spread"><button class="btn small white" id="b-full"><span>Full screen</span></button><claude-share></claude-share><button class="btn small white" id="b-reset"><span>Start over</span></button></div>
       <p id="full-tip" hidden>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. Start Sky Adventure from its new icon: it fills the whole screen, and swiping won't close it.</p>
     </div>

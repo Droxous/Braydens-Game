@@ -42,4 +42,5 @@ export const ANIMALS = { // all face -z
   bird: () => new Kit().ball(1, '#fff', 0, 0, 0, .7, .6, 1.7).cone(.3, 1, '#ff9a2e', 0, 0, -1.6, 5, -Math.PI / 2),
   cow: () => { const k = new Kit(); k.ball(4.4, '#fff', 0, 9, 0, .75, .8, 1.35).ball(2.3, '#fff', 0, 11.6, -7, .85, .9, 1.1).ball(1.5, '#f0a7ae', 0, 10.8, -9, 1, .8, .8).ball(1.8, '#222', 2.2, 10.6, 1, .7, 1, 1.4, 7).ball(1.8, '#222', -2.4, 10, -2, .6, 1, 1.2, 7); eyes(k, 1.2, 12.6, -8.6, .4); for (const [x, z] of [[2, -3.6], [-2, -3.6], [2, 4], [-2, 4]]) k.cyl(.7, .8, 6.6, '#eee', x, 0, z, 6); return k; }
 };
+for (const k in ANIMALS) { const f = ANIMALS[k]; ANIMALS[k] = (...a) => { const r = f(...a); r.nm = k; return r; }; }
 export const wing = (len, w, col) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -w * .5, len * .55, .1 * len, -w * .7, len, 0, w * .25, len * .5, 0, w * .4, 0, 0, w * .5], 3)); g.setIndex([0, 4, 1, 1, 4, 3, 1, 3, 2, 0, 1, 4, 1, 3, 4, 1, 2, 3]); g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < 5; i++) N.setXYZ(i, 0, 1, 0); return new Kit().add(g, col); };
