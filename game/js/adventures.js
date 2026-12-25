@@ -11,6 +11,8 @@ import { SHOW } from './show.js';
 import { TOWER } from './tower.js';
 import { STORY } from './story.js';
 import { SCHOOL } from './school.js';
+import { SOCCER } from './soccer.js';
+import { CRASH } from './crash.js';
 const $ = s => document.querySelector(s);
 // three shelves, so that everything is easy to find
 export const GROUPS = [['tale', 'Stories', 'book'], ['work', 'Jobs', 'cap'], ['fun', 'Games', 'trophy']];
@@ -20,6 +22,8 @@ export const ADV = [
   { id: 'sea', name: 'Under the sea', say: 'Whales, sharks and sunken treasure!', col: '#0f8fc4', g: 'tale', parts: SEA },
   { id: 'school', name: 'Pilot school', say: 'Learn to fly, and get a real pilot license!', col: '#2f8bff', g: 'work', parts: SCHOOL },
   { id: 'train', name: 'Train driver', say: 'Drive four real trains! Choo choo!', col: '#c9402a', g: 'work', parts: TRAIN },
+  { id: 'soccer', name: 'Car soccer', say: 'Kick the giant ball with your car and win the golden cup!', col: '#1fa85a', g: 'fun', parts: SOCCER },
+  { id: 'smash', name: 'Smash yard', say: 'Bowling, towers, jelly and a wrecking ball! Boom!', col: '#ff7a1f', g: 'fun', parts: CRASH },
   { id: 'show', name: 'Air show', say: 'Tricks, smoke and fireworks!', col: '#e0457b', g: 'fun', parts: SHOW },
   { id: 'tower', name: 'Control tower', say: 'Guide every plane to the right gate!', col: '#1f7ae6', g: 'work', parts: TOWER }
 ];

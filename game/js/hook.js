@@ -1,0 +1,19 @@
+// Things that hang from a chain: the wrecking ball and the crane hook. They swing by themselves when the truck moves.
+import { THREE, Kit, kitMat, clamp, lerp, smooth } from './util.js';
+import { sfx } from './audio.js';
+const V = new THREE.Vector3(), V2 = new THREE.Vector3(), N = new THREE.Vector3(), CR = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), M = new THREE.Matrix4(), S1 = new THREE.Vector3(1, 1, 1);
+/* ---------- the wrecking ball on its chain ---------- */
+export class Hook {
+  constructor(tip, len, r, S, kind = 'ball') { this.kind = kind; this.tip = tip; this.len = len; this.r = r; this.S = S; this.p = new THREE.Vector3(); this.v = new THREE.Vector3(); this.top = new THREE.Vector3(); this.set = false; this.spin = 0; this.a = 0; this.body = { P: this.p, U: this.v, R: r, r, hook: true, slow: n => { this.v.multiplyScalar(Math.max(.8, 1 - n * .03)); } }; this.links = 9; }
+  // the model parts live inside the truck model, so they are moved in its own space
+  make(root) { this.root = root; const s = this.S, k = new Kit(), q = this.r / s; if (this.kind === 'ball') k.ball(q, ['#23272e', '#59616d'], 0, 0, 0, 1, 1, 1, 22).torus(q * .24, .05, '#8b95a3', 0, q * 1.12, 0, 0, 0, 0, 14); else k.soft(q * 1.1, q * .9, q * .7, q * .2, '#ffcb2e', 0, q * .5, 0).soft(q * .3, q * .92, q * .72, q * .1, '#23272e', 0, q * .5, 0).torus(q * .5, q * .16, '#59616d', 0, -q * .45, 0, 0, 0, -2.2, 18, 4.4); this.ball = k.mesh(); this.ball.castShadow = true; root.add(this.ball); this.ch = new THREE.InstancedMesh(new Kit().torus(.12, .045, '#aab3bf', 0, 0, 0, 0, 0, 0, 10).geometry(), kitMat(), this.links); this.ch.frustumCulled = false; root.add(this.ch); this.rest(); }
+  rest() { const t = this.tip, s = this.S; this.ball.position.set(t[0], t[1] - this.len / s, t[2]); this.chain(); }
+  chain() { const a = V.set(...this.tip), b = V2.copy(this.ball.position); b.y += this.r / this.S; N.copy(b).sub(a); const l = N.length() || 1; Q.setFromUnitVectors(UP, N.divideScalar(l)); for (let i = 0; i < this.links; i++) { const u = (i + .5) / this.links; Q2.setFromAxisAngle(UP, i % 2 ? Math.PI / 2 : 0); this.ch.setMatrixAt(i, M.compose(CR.copy(a).lerp(b, u), Q.clone().multiply(Q2), S1.set(1, l / this.links / .2, 1))); } this.ch.instanceMatrix.needsUpdate = true; }
+  swing() { if (this.spin > 0) return false; this.spin = 1.9; this.a0 = this.a = Math.atan2(this.p.x - this.cx, this.p.z - this.cz); sfx.whoosh(); return true; }
+  update(dt, f, w) {
+    if (!dt) return; this.root.updateWorldMatrix(true, false); const top = this.top.set(...this.tip).applyMatrix4(this.root.matrixWorld), L = this.len; this.cx = f.pos.x; this.cz = f.pos.z; if (!this.set || this.p.distanceTo(top) > L * 6) { this.set = true; this.p.copy(top).setY(top.y - L); this.v.set(0, 0, 0); }
+    if (this.spin > 0) { this.spin -= dt; const u = 1 - this.spin / 1.9, R = lerp(8, L * 2.1, smooth(0, .25, u) * (1 - smooth(.86, 1, u))); this.a += dt * 7.4 * smooth(0, .18, u); const y = Math.max(w.floor(f.pos.x, f.pos.z) + this.r + .6, top.y - L * .92); V.set(f.pos.x + Math.sin(this.a) * R, y, f.pos.z + Math.cos(this.a) * R); this.v.copy(V).sub(this.p).divideScalar(Math.max(dt, .008)).clampLength(0, 120); this.p.copy(V); }
+    else { const n = 3, h = Math.min(dt, .05) / n; for (let i = 0; i < n; i++) { this.v.y -= 46 * h; this.v.multiplyScalar(Math.exp(-.5 * h)); this.p.addScaledVector(this.v, h); const d = V.copy(this.p).sub(top), l = d.length(); if (l > L) { d.divideScalar(l); this.p.copy(top).addScaledVector(d, L); const k = this.v.dot(d); if (k > 0) this.v.addScaledVector(d, -k); } const g = w.floor(this.p.x, this.p.z, this.p.y + 5) + this.r; if (this.p.y < g) { this.p.y = g; if (this.v.y < 0) this.v.y *= -.2; } } if (this.v.length() > 90) this.v.setLength(90); }
+    this.ball.position.copy(this.root.worldToLocal(V.copy(this.p))); this.ball.quaternion.identity(); this.chain();
+  }
+}

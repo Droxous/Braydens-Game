@@ -70,6 +70,8 @@ export class World {
   }
   blocked(x, z) { if (this.rail?.on(x, z)) return true; if (this.terrain.roadAt(x, z) < 70) { const R = this.terrain.road; if (R.near(x, z).d < R.w + 20) return true; } for (const f of this.zone.flats) if (!f.trees && this.terrain.flatW(f, x, z) > .93) return true; const L = this.cells.get(Math.floor(x / 200) * 1000 + Math.floor(z / 200)); if (L) for (const b of L) { const dx = x - b.x, dz = z - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hx + 5 && Math.abs(dx * b.s + dz * b.c) < b.hz + 5) return true; } return false; }
   nearHit(x, z, r) { return !!this.hit(_p.set(x, this.ground(x, z) + 4, z), r); }
+  // places where the camera should show more
+  zoom(p) { let k = 1; if (this.toys) for (const q of this.toys) k = Math.max(k, q.zoom?.(p) || 1); return k; }
   night(o) { this.nightLights.push(o); }
   // cars that follow the street grid
   cars(n, inside) {
