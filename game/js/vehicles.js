@@ -59,6 +59,7 @@ function after(p, r) {
 }
 // one light mesh per model for background traffic
 const average = m => { const c = new THREE.Color(), t = document.createElement('canvas'), x = t.getContext('2d'); t.width = t.height = 1; try { x.drawImage(m.map.image, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); } catch { c.set('#eee'); } return c.multiply(m.color); };
+export { wheels, person, loftK, sign, text, flag, skull, hull, prep, after, GL, DK, CH, wood, wood2 };
 MORE.push(...EXTRA); export const extraById = id => EXTRA.find(d => d.id === id);
 const geoCache = new Map(); let gm; export function vehicleGeo(id) {
   let o = geoCache.get(id); if (o) return o; const def = [...EXTRA, ...PLANES].find(d => d.id === id), r = makePlane(def, { name: 'Sky' }); r.group.updateMatrixWorld(true); const P = [], N = [], C = [], I = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); r.extra.visible = false;
@@ -174,8 +175,8 @@ extra('pickup', 'Pickup', '', {}, { L: 5.2, W: 2.1, H: 1.9, disp: 12.5, pal: pal
 /* ---------- boats ---------- */
 export const boat = put(PLANES, 'boat'); const wood = '#9a6236', wood2 = '#7a4a26';
 // a sail that is filled with wind. corners: foot, head and back edge
-const sailMesh = (p, a, b, c, d, belly, draw, w = 256, h = 384) => { const g = surface(14, 14, (u, v, o) => { for (let i = 0; i < 3; i++) o[i] = lerp(lerp(a[i], b[i], u), lerp(d[i], c[i], u), v); const q = Math.sin(u * Math.PI) * .7 + .3, e = Math.sin(v * Math.PI) * q; o[0] += belly[0] * e; o[1] += belly[1] * e; o[2] += belly[2] * e; }, false, false), m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: canvasTex(w, h, draw), side: THREE.DoubleSide })); m.castShadow = true; p.root.add(m); return m; };
-const outboard = (k, x, y, z, s = 1, col = DK) => k.at(x, y, z, 0, 0, 0, s, q => q.soft(.42, .5, .55, .12, col, 0, .35, .1).soft(.2, .8, .3, .06, '#4d5560', 0, -.2, .12).soft(.4, .08, .1, .03, '#ffffff', 0, .42, -.15));
+export const sailMesh = (p, a, b, c, d, belly, draw, w = 256, h = 384) => { const g = surface(14, 14, (u, v, o) => { for (let i = 0; i < 3; i++) o[i] = lerp(lerp(a[i], b[i], u), lerp(d[i], c[i], u), v); const q = Math.sin(u * Math.PI) * .7 + .3, e = Math.sin(v * Math.PI) * q; o[0] += belly[0] * e; o[1] += belly[1] * e; o[2] += belly[2] * e; }, false, false), m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: canvasTex(w, h, draw), side: THREE.DoubleSide })); m.castShadow = true; p.root.add(m); return m; };
+export const outboard = (k, x, y, z, s = 1, col = DK) => k.at(x, y, z, 0, 0, 0, s, q => q.soft(.42, .5, .55, .12, col, 0, .35, .1).soft(.2, .8, .3, .06, '#4d5560', 0, -.2, .12).soft(.4, .08, .1, .03, '#ffffff', 0, .42, -.15));
 
 boat('speed', 'Speedboat', 'It bounces across the tops of the waves. Hold on to your hat!', { spd: 58, turn: 1.5, acc: 1.25 }, { L: 8, W: 2.7, H: 1.9, draft: .42, cy: .8, disp: 14, pal: pal('#f7f9fb', '#e8202c', '#1f4fd8') }, p => {
   const k = p.k; hull(p, 8, 2.7, 1.25, { line: p.pal.accent2, deck: '#eef2f6', rise: .3, split: .5 }); k.soft(1.9, .3, 2.1, .14, p.pal.base, 0, 1.36, 2.5); p.glass.add(surface(1, 14, (u, v, o) => { const a = lerp(-1.25, 1.25, v), s = 1 + u * -.14; o[0] = Math.sin(a) * 1.08 * s; o[1] = 1.45 + u * .6; o[2] = 4.3 - Math.cos(a) * 1.35 * s + u * .35; }, false, true), GL); p.glass.add(surface(1, 14, (u, v, o) => { const a = lerp(-1.25, 1.25, v), s = 1 + u * -.14; o[0] = Math.sin(a) * 1.06 * s; o[1] = 1.45 + u * .6; o[2] = 4.32 - Math.cos(a) * 1.33 * s + u * .35; }, false, false), GL);

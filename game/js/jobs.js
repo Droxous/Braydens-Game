@@ -35,7 +35,8 @@ Object.assign(J, { // the animals help, too
   eagle: tour({ t: 'Eagle eyes!', go: 'Eagles see everything! Take photos of famous places!', spy: 1 }), bee: drops({ t: 'Honey for everyone!', go: 'Bzzz! Drop sweet honey to all your friends!', who: 'people', bub: 'Honey!' }), ptero: J.dragon, trex: chase({ t: 'Dino chase!', go: 'A silly robber took the dino eggs! Run after that car!' }), elephant: J.fire, cheetah: chase({ t: 'Fast as the wind!', go: 'A robber took the money! Only a cheetah is fast enough!' }),
   dolphin: { ...J.speed, t: 'Dolphin rescue!', go: 'People fell in the water! Bring them to the rescue station!' }, turtle: { ...J.sail, t: 'Turtle rescue!', go: 'People are drifting on rafts! Carry them to the island!' }, orca: chase({ t: 'Orca patrol!', go: 'Sneaky pirates took the gold! Swim after that ship!' })
 });
-export const jobFor = d => J[d.id] || { fighter: SKY.chase, cargo: SKY.drop, military: SKY.drop }[d.cat] || SKY.tour;
+J.car = { ...J.super, t: 'Taxi time!', go: 'Everybody wants a ride in your car! Pick them up!' }; J.boat = { ...J.speed, t: 'Your boat to the rescue!' };
+export const jobFor = d => J[d.id] || d.own !== 'air' && J[d.own] || { fighter: SKY.chase, cargo: SKY.drop, military: SKY.drop }[d.cat] || SKY.tour;
 const PEOPLE = { moon: ['astro'], mars: ['astro', 'robot'], cape: ['astro', 'kid', 'tourist'], toys: ['teddy', 'kid', 'robot'], dinos: ['camper', 'kid', 'dino'], safari: ['camper', 'kid', 'tourist'], pirates: ['tourist', 'clown', 'camper'], speedway: ['kid', 'clown', 'granny', 'tourist'] };
 
 export class Job {

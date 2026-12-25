@@ -6,7 +6,7 @@ import { icon } from './icons.js';
 import { save, store } from './save.js';
 import { sfx, say } from './audio.js';
 import { thing } from './things.js';
-const $ = s => document.querySelector(s), RB = ['#ff4d4d', '#ff9f2e', '#ffe14a', '#4cd964', '#3aa0ff', '#9b5cff'], any = L => L[Math.floor(Math.random() * L.length)];
+const $ = s => document.querySelector(s); export const RB = ['#ff4d4d', '#ff9f2e', '#ffe14a', '#4cd964', '#3aa0ff', '#9b5cff']; const any = L => L[Math.floor(Math.random() * L.length)];
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- bodies: where everything else has to go comes from the shape ---------- */
@@ -26,7 +26,7 @@ const B = {
 // N: the front end of the body: z, half width w, half height h, middle y, roundness e
 const front = (p, N, len, col, f, d = 0) => { const st = []; for (let i = 0; i <= 12; i++) { const s = 1 - Math.cos(i / 12 * Math.PI / 2), r = Math.max(f(s), .015); st.push([N.z - len + s * len, N.w * r, N.h * r, N.y + d * (1 - s), N.e]); } p.k.add(p.loft(st, 28, 22), col); return z => { const s = clamp((z - N.z + len) / len); return [f(s), N.y + d * (1 - s)]; }; };
 const ellip = s => Math.sqrt(Math.max(0, 1 - (1 - s) ** 2)), eye = (p, x, y, z, r, look = .55) => { for (const s of [1, -1]) p.k.ball(r, '#fff', s * x, y, z, .8, 1, .8).ball(r * .55, '#17191d', s * (x + r * .32), y + r * .06, z - r * look, .8, 1, .7).ball(r * .17, '#fff', s * (x + r * .5), y + r * .32, z - r * (look + .32)); };
-const NOSE = {
+export const NOSE = {
   round: { n: 'Round', s: 0, t: 0, f(p, N) { front(p, N, N.h * 1.35, p.pal.base, ellip); } },
   pointy: { n: 'Pointy', s: 16, t: 0, f(p, N) { const l = N.h * 3; front(p, N, l, p.pal.base, s => Math.pow(s, .72)); front(p, { ...N, z: N.z - l * .7, w: N.w * .425, h: N.h * .425 }, l * .33, p.pal.accent, s => Math.pow(s, .8)); } },
   prop: { n: 'Propeller', s: 5, t: .12, w: 'Buzzy', f(p, N) { const l = N.h * .8; front(p, N, l, p.pal.accent, s => .42 + .58 * ellip(s)); p.k.cyl(N.h * .5, N.h * .5, .2, '#3a4048', 0, N.y, N.z - l, 20, Math.PI / 2); p.prop(0, N.y, N.z - l - .25, N.h * 1.5 + .5, 3, { hub: N.h * .42 }); } },
@@ -56,7 +56,7 @@ const WING = {
 
 /* ---------- engines ---------- */
 const pods = (p, A, n) => [...Array(n)].map((_, i) => A.pod ? A.pod(i) : [A.x + .75 + i * .2, A.y - A.h * (.2 + i * .5), A.z + 1 + i * 2.4]);
-const ENG = {
+export const ENG = {
   jet: { n: '2 jets', s: 34, t: 0, snd: 'jet', f(p, A) { const [x, y, z] = pods(p, A, 1)[0], r = .72 * A.k; p.nacelle(x, y - r * 1.15, z - 1.2 * A.k, r, 3.3 * A.k, { col: p.pal.nac || p.pal.accent }); for (const s of [1, -1]) p.k.cbox(.2, r * .9, 1.6 * A.k, '#aab4c0', s * x, y - r * .2, z + .5 * A.k); } },
   jets: { n: '4 jets', s: 48, t: -.1, snd: 'jet', w: 'Super', f(p, A) { for (const [x, y, z] of pods(p, A, 2)) { const r = .62 * A.k; p.nacelle(x, y - r * 1.15, z - 1.1 * A.k, r, 2.9 * A.k, { col: p.pal.nac || p.pal.accent }); for (const s of [1, -1]) p.k.cbox(.18, r * .9, 1.4 * A.k, '#aab4c0', s * x, y - r * .2, z + .5 * A.k); } } },
   props: { n: 'Propellers', s: 12, t: .16, snd: 'prop', w: 'Buzzy', f(p, A) { const [x, y, z] = pods(p, A, 1)[0], k = A.k, xx = Math.max(x, A.x + 1.75 * k); for (const s of [1, -1]) { p.k.add(p.loft([[z - 1.7 * k, .34 * k, .34 * k, y], [z - 1.2 * k, .55 * k, .55 * k, y], [z + .4 * k, .55 * k, .55 * k, y], [z + 2.6 * k, .06, .08, y + .1]], 20, 14), p.pal.nac || p.pal.accent, s * xx); if (!A.pod) p.k.cbox(xx, .16, .8, '#8d98a6', s * xx * .5, y, z); p.prop(s * xx, y, z - 1.85 * k, 1.5 * k, 4, { hub: .3 * k, dir: s }); } } },
@@ -83,7 +83,7 @@ const TAIL = {
 };
 
 /* ---------- something funny on top. H: { y, z top of the glass dome, k } ---------- */
-const TOP = {
+export const TOP = {
   none: { n: 'Nothing', s: 0, t: 0, f() { } },
   crown: { n: 'Crown', s: 0, t: .02, w: 'Royal', f(p, H) { const k = H.k; p.k.cyl(.92 * k, .8 * k, .5 * k, '#ffcf33', 0, H.y + .15 * k, H.z, 20); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = Math.cos(a) * .84 * k, z = Math.sin(a) * .84 * k; p.k.cone(.3 * k, .72 * k, '#ffcf33', x, H.y + .7 * k, H.z + z, 6).ball(.14 * k, RB[i], x, H.y + 1.1 * k, H.z + z).ball(.12 * k, RB[(i + 3) % 6], x * 1.06, H.y + .18 * k, H.z + z * 1.06); } } },
   hat: { n: 'Top hat', s: 0, t: 0, w: 'Fancy', f(p, H) { const k = H.k; p.k.cyl(1.25 * k, 1.25 * k, .12 * k, '#1b1e25', 0, H.y, H.z, 26).cyl(.86 * k, .74 * k, 1.35 * k, '#1b1e25', 0, H.y + .08 * k, H.z, 24).cyl(.79 * k, .78 * k, .3 * k, '#d7263d', 0, H.y + .11 * k, H.z, 24); } },
@@ -94,11 +94,12 @@ const TOP = {
   spikes: { n: 'Dino spikes', s: 2, t: .04, w: 'Dino', f(p, H, S) { for (let z = S.b.st[1][0] + (S.b.dome ? 2.6 : 1.4), i = 0; z < S.L - 2.2; z += 1.15, i++) p.k.cone(.5 * H.k, 1.15 * H.k, i % 2 ? p.pal.accent2 : p.pal.accent, 0, S.top(z) + .4 * H.k, z, 4, .22); } },
   flag: { n: 'Flag', s: 0, t: 0, w: 'Captain', f(p, H) { const k = H.k; p.k.bar([0, H.y - .2 * k, H.z], [0, H.y + 2.5 * k, H.z], .06 * k, '#c9ced6', 8).ball(.13 * k, '#ffcf33', 0, H.y + 2.55 * k, H.z); const m = new THREE.Mesh(surface(14, 2, (u, v, o) => { o[0] = Math.sin(u * 7) * .16 * k * u; o[1] = H.y + (1.35 + v * 1.1) * k; o[2] = H.z + u * 1.9 * k; }, false), new THREE.MeshStandardMaterial({ map: canvasTex(128, 80, c => { c.fillStyle = p.pal.accent; c.fillRect(0, 0, 128, 80); c.fillStyle = '#fff'; c.translate(64, 40); c.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - Math.PI / 2, r = i % 2 ? 11 : 27; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); }), side: THREE.DoubleSide, roughness: .7 })); p.root.add(m); } }
 };
+export const KITS = {}; // the plane workshop, and the ones for cars and boats from garage.js
 const ACTS = { gift: ['Presents', 'gift'], rocket: ['Fireworks', 'rocket'], star: ['Stars', 'star'], party: ['Party', 'party'], water: ['Water', 'water'], fire: ['Rainbow fire', 'fire'], beam: ['Alien beam', 'beam'] };
-export const PARTS = { b: B, n: NOSE, w: WING, e: ENG, t: TAIL, x: TOP, a: ACTS };
+const PARTS = { b: B, n: NOSE, w: WING, e: ENG, t: TAIL, x: TOP, a: ACTS };
 const TABS = [['b', 'Body', 'plane'], ['n', 'Nose', 'smile'], ['w', 'Wings', 'wings'], ['e', 'Engine', 'fan'], ['t', 'Tail', 'tail'], ['x', 'On top', 'crown'], ['a', 'Button', 'rocket']], SAY = { b: 'Pick a body!', n: 'Pick a nose!', w: 'Pick your wings!', e: 'Pick an engine!', t: 'Pick a tail!', x: 'Put something funny on top!', a: 'What should your button do?' };
 const FIRST = { b: 'chubby', n: 'shark', w: 'swept', e: 'boost', t: 'classic', x: 'none', a: 'rocket' };
-export const clean = d => { const o = { t0: Number(d?.t0) || 0 }; for (const k in PARTS) o[k] = PARTS[k][d?.[k]] ? d[k] : FIRST[k]; return o; };
+export const clean = (d, K = KITS.air) => { const o = { t0: Number(d?.t0) || 0 }; for (const k in K.P) o[k] = K.P[k][d?.[k]] ? d[k] : K.first[k]; return o; };
 
 /* ---------- putting it together ---------- */
 function build(d, only) {
@@ -121,10 +122,12 @@ function dress(def, d) {
   const b = B[d.b], c = b.pal, wide = { long: 22, saucer: 10, delta: 11.5, double: 12 }[d.w] || 14; return Object.assign(def, { name: nameOf(d), fact: 'You built this one all by yourself!', spd: speedOf(d), turn: turnOf(d), snd: ENG[d.e].snd, act: d.a, hover: hoverOf(d), kind: 'air', design: d, spots: spotsOf(d), build: build(d), o: { L: b.L, span: wide * clamp(b.L / 15.5, .82, 1.3), D: b.st[1][1] * 2, pal: pal(...c), rough: .34, metal: .08, cg: .45, disp: 15 + b.L * .28 } });
 }
 if (!CATS.some(c => c.id === 'mine')) CATS.unshift({ id: 'mine', name: 'My planes' });
-const DEFS = [0, 1, 2].map(i => ({ id: 'my' + (i + 1), cat: 'mine', slot: i }));
-// the hangar shows only the planes that have been built
-export function syncMine() { for (const f of DEFS) { const d = save.mine[f.slot], i = PLANES.indexOf(f); if (d) dress(f, clean(d)); if (d && i < 0) PLANES.push(f); if (!d && i >= 0) PLANES.splice(i, 1); } PLANES.sort((a, b) => (a.slot ?? -1) - (b.slot ?? -1)); }
-export const isMine = id => /^my[123]$/.test(id);
+const planePart = (k, id) => { const d = { b: 'chubby', n: 'round', w: 'swept', e: 'jet', t: 'classic', x: 'none', a: 'gift', [k]: id }; if (k === 'e') d.b = 'racer'; const c = k === 'b' ? B[id].pal : k === 'x' && id !== 'none' ? ['#8fd0fb', '#ffd23c', '#ff5648'] : ['#4aa8f2', '#ffd23c', '#ff5648']; return { def: { id: 'part', build: build(d, k === 'b' ? ['b', 'n'] : [k]), o: { L: B[d.b].L, D: 3, span: 12, pal: pal(...c), rough: .34, metal: .08, noLights: true, disp: 20 } }, view: { b: [-.95, .3], n: [-.62, .14], w: [-.5, .62], e: [-.62, .32], t: [-2.35, .34], x: [-.6, .2] }[k] }; };
+KITS.air = { key: 'mine', id: 'my', off: 0, P: PARTS, dress, go: 'Fly!', word: 'plane', tabs: TABS, say: SAY, first: FIRST, hi: 'Build your own plane! Pick a body, a nose and wings!', bars: def => [clamp((def.spd - 50) / 145), clamp((def.turn - .45) / .95)], note: def => def.hover ? ['heli', 'Can stop in the air!'] : 0, part: planePart };
+const DEFS = {}, defs = (k, K = KITS[k]) => DEFS[k] ||= [0, 1, 2].map(i => ({ id: K.id + (i + 1), cat: K.off ? k : 'mine', kind: k, own: k, si: i, slot: K.off + i }));
+// the hangar shows only what has been built
+export function syncMine() { for (const k in KITS) { const K = KITS[k]; for (const f of defs(k)) { const d = save[K.key][f.si], i = PLANES.indexOf(f); if (d) K.dress(f, clean(d, K)); if (d && i < 0) PLANES.push(f); if (!d && i >= 0) PLANES.splice(i, 1); } } PLANES.sort((a, b) => (a.slot ?? -1) - (b.slot ?? -1)); }
+export const isMine = id => /^m[ycb][123]$/.test(id), freeSlot = k => [0, 1, 2].find(i => !save[KITS[k].key][i]);
 
 /* ---------- small pictures of the parts and of the finished planes ---------- */
 const THIN = new Set(['donut', 'pizza', 'cheese', 'coin', 'star', 'cane', 'banana', 'sock', 'bat']);
@@ -133,25 +136,31 @@ export class Pics {
   shoot(group, W, H, bg, az, el, fit = .84, box, into) { const { R, s, cam } = this, b = box || new THREE.Box3().setFromObject(group), c = b.getCenter(V3(0, 0, 0)), z = b.getSize(V3(0, 0, 0)); s.background = new THREE.Color(bg); s.add(group); cam.aspect = W / H; const d = V3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); cam.position.copy(c).add(d); cam.lookAt(c); cam.updateMatrixWorld(); const inv = cam.matrixWorldInverse, t = Math.tan(cam.fov * Math.PI / 360); let D = 0; for (let i = 0; i < 8; i++) { const q = V3(c.x + z.x * (i & 1 ? .5 : -.5), c.y + z.y * (i & 2 ? .5 : -.5), c.z + z.z * (i & 4 ? .5 : -.5)).applyMatrix4(inv); D = Math.max(D, Math.abs(q.x) / t / cam.aspect + q.z + 1, Math.abs(q.y) / t + q.z + 1); } cam.position.copy(c).addScaledVector(d, D * fit); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const old = R.getViewport(new THREE.Vector4()), pr = R.getPixelRatio(), sh = R.shadowMap.enabled; const fz = Math.min(1, R.domElement.width / W, R.domElement.height / H), w1 = Math.floor(W * fz), h1 = Math.floor(H * fz); R.setViewport(0, 0, w1 / pr, h1 / pr); R.setScissor(0, 0, w1 / pr, h1 / pr); R.setScissorTest(true); R.render(s, cam); const cv = into || document.createElement('canvas'); if (!into) { cv.width = W; cv.height = H; } cv.getContext('2d', { willReadFrequently: !!into }).drawImage(R.domElement, 0, R.domElement.height - h1, w1, h1, 0, 0, W, H); R.setScissorTest(false); R.setViewport(old); R.shadowMap.enabled = sh; s.remove(group); disposeTree(group); return into ? cv : cv.toDataURL('image/webp', .86); }
   // a little thing without a background: drawn once on black and once on white, the difference tells what is see-through
   thing(id, i = 0) { const key = 'th' + id + i; let u = this.c.get(key); if (u) return u; const N = 144, P = [0, 1].map(k => { const c = document.createElement('canvas'); c.width = c.height = N; this.shoot(thing(id, i), N, N, k ? '#ffffff' : '#000000', THIN.has(id) ? .3 : -.45, .22, .9, null, c); return c.getContext('2d').getImageData(0, 0, N, N); }), [a, b] = P.map(p => p.data), out = P[0]; for (let j = 0; j < a.length; j += 4) { const al = 255 - Math.max(0, Math.min(255, (b[j] - a[j] + b[j + 1] - a[j + 1] + b[j + 2] - a[j + 2]) / 3)); a[j + 3] = al; if (al) for (let q = 0; q < 3; q++) a[j + q] = Math.min(255, a[j + q] * 255 / al); } const cv = document.createElement('canvas'); cv.width = cv.height = N; cv.getContext('2d').putImageData(out, 0, 0); u = cv.toDataURL('image/png'); this.c.set(key, u); return u; }
-  part(k, id) { const key = k + id; let u = this.c.get(key); if (u) return u; const d = { b: 'chubby', n: 'round', w: 'swept', e: 'jet', t: 'classic', x: 'none', a: 'gift', [k]: id }; if (k === 'n' || k === 'x' || k === 'e') d.b = k === 'e' ? 'racer' : 'chubby'; const c = k === 'b' ? B[id].pal : k === 'x' && id !== 'none' ? ['#8fd0fb', '#ffd23c', '#ff5648'] : ['#4aa8f2', '#ffd23c', '#ff5648'], show = { b: ['b', 'n'], n: ['n'], w: ['w'], e: ['e'], t: ['t'], x: ['x'] }[k], def = { id: 'part', build: build(d, show), o: { L: B[d.b].L, D: 3, span: 12, pal: pal(...c), rough: .34, metal: .08, noLights: true, disp: 20 } }, pl = makePlane(def, { name: save.name }); if (k === 'b') d.n = 'round'; const [az, el] = { b: [-.95, .3], n: [-.62, .14], w: [-.5, .62], e: [-.62, .32], t: [-2.35, .34], x: [-.6, .2] }[k]; u = this.shoot(pl.group, 192, 128, '#dcecfb', az, el); this.c.set(key, u); return u; }
+  part(kind, k, id) { const key = kind + k + id; let u = this.c.get(key); if (u) return u; const { def, view } = KITS[kind].part(k, id); u = this.shoot(makePlane(def, { name: save.name }).group, 192, 128, '#dcecfb', ...view); this.c.set(key, u); return u; }
   plane(def) { const p = save.paint[def.id], key = def.id + JSON.stringify([def.design, p, save.name]); if (this.k1?.[def.id] === key) return this.c.get(def.id); const pl = makePlane(def, { paint: p || 0, name: save.name }), u = this.shoot(pl.group, 320, 200, '#8fd0fb', -.78, .3, .8); (this.k1 ||= {})[def.id] = key; this.c.set(def.id, u); return u; }
 }
 
 /* ---------- the workshop ---------- */
 export class Maker {
   constructor(on) {
-    this.on = on; this.tab = 'b'; this.i = 0; $('#mtabs').innerHTML = TABS.map(t => `<button data-t="${t[0]}"><i>${icon(t[2])}</i><span>${t[1]}</span></button>`).join('');
-    $('#mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); this.tab = b.dataset.t; say(SAY[this.tab], true); this.draw(); }); $('#mrows').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.pick(b.dataset.v); });
-    $('#m-dice').addEventListener('click', () => { sfx.find(); const d = {}; for (const k in PARTS) d[k] = any(Object.keys(PARTS[k])); this.set(d); say(`${this.def.name}!`, true); }); $('#mslots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); this.open(+b.dataset.i); say(this.def.name, true); });
+    this.on = on; this.kind = 'air'; this.tab = 'b'; this.i = 0;
+    $('#mtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); this.tab = b.dataset.t; say(this.K.say[this.tab], true); this.draw(); }); $('#mrows').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.pick(b.dataset.v); });
+    $('#m-dice').addEventListener('click', () => { sfx.find(); this.set(this.mix()); say(`${this.def.name}!`, true); }); $('#mslots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); this.open(this.kind, +b.dataset.i); say(this.def.name, true); });
   }
-  get def() { return DEFS[this.i]; }
-  open(i) { const isNew = !save.mine[i]; this.i = i; while (save.mine.length < 3) save.mine.push(null); if (isNew) { const d = i ? {} : { ...FIRST }; if (i) for (const k in PARTS) d[k] = any(Object.keys(PARTS[k])); save.mine[i] = { ...clean(d), t0: Date.now() }; store(); syncMine(); } this.on.changed(this.def, true); this.draw(); }
-  pick(v) { const p = PARTS[this.tab][v]; sfx.pop(); if (this.tab === 'e') setTimeout(() => sfx.boost(), 120); this.set({ [this.tab]: v }); say(this.tab === 'a' ? p[0] : p.n === 'Nothing' ? 'Nothing on top' : `${p.n}!`, true); }
-  set(o) { const d = clean({ ...save.mine[this.i], ...o }); d.t0 = Date.now(); save.mine[this.i] = d; store(); syncMine(); this.on.changed(this.def); this.draw(); }
+  get K() { return KITS[this.kind]; }
+  get L() { return save[this.K.key]; }
+  get def() { return defs(this.kind)[this.i]; }
+  mix() { const d = {}, P = this.K.P; for (const k in P) d[k] = any(Object.keys(P[k])); return d; }
+  open(kind, i) {
+    if (kind !== this.kind || !$('#mtabs').children.length) { this.kind = kind; this.tab = 'b'; $('#mtabs').innerHTML = this.K.tabs.map(t => `<button data-t="${t[0]}"><i>${icon(t[2])}</i><span>${t[1]}</span></button>`).join(''); $('#m-go span').textContent = this.K.go; }
+    const L = this.L, isNew = !L[i]; this.i = i; while (L.length < 3) L.push(null); if (isNew) { L[i] = { ...clean(i ? this.mix() : this.K.first, this.K), t0: Date.now() }; store(); syncMine(); } this.on.changed(this.def, true); this.draw();
+  }
+  pick(v) { const T = this.tab, p = this.K.P[T][v]; sfx.pop(); if (T === 'e') setTimeout(() => sfx.boost(), 120); this.set({ [T]: v }); if (T === 'a' && this.kind !== 'air') return setTimeout(() => sfx[v](), 90); say(T === 'a' ? p[0] : p.n === 'Nothing' ? T === 'x' ? 'Nothing on top' : 'Nothing' : `${p.n}!`, true); }
+  set(o) { const d = clean({ ...this.L[this.i], ...o }, this.K); d.t0 = Date.now(); this.L[this.i] = d; store(); syncMine(); this.on.changed(this.def); this.draw(); }
   draw() {
-    const d = save.mine[this.i], T = this.tab; for (const b of $('#mtabs').children) b.classList.toggle('on', b.dataset.t === T); $('#mname').textContent = this.def.name; const s = Math.round(clamp((this.def.spd - 50) / 145) * 9) + 1, t = Math.round(clamp((this.def.turn - .45) / .95) * 9) + 1, bar = n => [...Array(10)].map((_, i) => `<b class="${i < n ? 'y' : ''}"></b>`).join('');
-    $('#mstat').innerHTML = `<span>Speed</span><div>${bar(s)}</div><span>Turns</span><div>${bar(t)}</div>${this.def.hover ? `<em>${icon('heli')} Can stop in the air!</em>` : ''}`; $('#mslots').innerHTML = [0, 1, 2].map(i => `<button data-i="${i}" class="${i === this.i ? 'on' : ''}" aria-label="Plane ${i + 1}">${save.mine[i] ? i + 1 : icon('plus')}</button>`).join('');
-    const rows = $('#mrows'), L = Object.entries(PARTS[T]); rows.innerHTML = L.map(([id, q]) => T === 'a' ? `<button class="mp ic${d.a === id ? ' on' : ''}" data-v="${id}"><i>${icon(q[1])}</i><span>${q[0]}</span></button>` : `<button class="mp${d[T] === id ? ' on' : ''}" data-v="${id}">${T === 'x' && id === 'none' ? `<i>${icon('x')}</i>` : '<em></em>'}<span>${q.n}</span></button>`).join('');
-    if (T === 'a') return; const run = ++this.run || (this.run = 1), go = i => { if (run !== this.run || i >= L.length) return; const e = rows.children[i]?.querySelector('em'); let slow = false; if (e) { slow = !this.on.pics.c.has(T + L[i][0]); e.style.backgroundImage = `url(${this.on.pics.part(T, L[i][0])})`; } slow ? setTimeout(() => go(i + 1), 0) : go(i + 1); }; go(0);
+    const { K, kind, tab: T } = this, d = this.L[this.i]; for (const b of $('#mtabs').children) b.classList.toggle('on', b.dataset.t === T); $('#mname').textContent = this.def.name; const [s, t] = K.bars(this.def).map(v => Math.round(v * 9) + 1), bar = n => [...Array(10)].map((_, i) => `<b class="${i < n ? 'y' : ''}"></b>`).join(''), note = K.note(this.def);
+    $('#mstat').innerHTML = `<span>Speed</span><div>${bar(s)}</div><span>Turns</span><div>${bar(t)}</div>${note ? `<em>${icon(note[0])} ${note[1]}</em>` : ''}`; $('#mslots').innerHTML = [0, 1, 2].map(i => `<button data-i="${i}" class="${i === this.i ? 'on' : ''}" aria-label="${K.word} ${i + 1}">${this.L[i] ? i + 1 : icon('plus')}</button>`).join('');
+    const rows = $('#mrows'), L = Object.entries(K.P[T]); rows.innerHTML = L.map(([id, q]) => T === 'a' ? `<button class="mp ic${d.a === id ? ' on' : ''}" data-v="${id}"><i>${q.svg || icon(q[1])}</i><span>${q[0]}</span></button>` : `<button class="mp${d[T] === id ? ' on' : ''}" data-v="${id}">${id === 'none' ? `<i>${icon('x')}</i>` : '<em></em>'}<span>${q.n}</span></button>`).join('');
+    if (T === 'a') return; const run = ++this.run || (this.run = 1), go = i => { if (run !== this.run || i >= L.length) return; const e = rows.children[i]?.querySelector('em'); let slow = false; if (e) { slow = !this.on.pics.c.has(kind + T + L[i][0]); e.style.backgroundImage = `url(${this.on.pics.part(kind, T, L[i][0])})`; } slow ? setTimeout(() => go(i + 1), 0) : go(i + 1); }; go(0);
   }
 }

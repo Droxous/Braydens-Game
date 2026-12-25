@@ -26,7 +26,7 @@ export class Drive {
   }
   update(dt, I, w) {
     const D = this.def, S = this.pos, boat = this.boat; this.t += dt; this.cool -= dt; this.low = !!(w.zone.space || w.zone.low); let x = I.x, y = I.y, turbo = I.boost || this.padT > 0, slow = I.slow; this.padT -= dt; if (this.hold > 0) { this.hold -= dt; x = y = 0; turbo = slow = false; } const stop = this.brake > 0; if (stop) { this.brake -= dt; y = 0; turbo = slow = false; } this.boostK = damp(this.boostK, turbo && this.v > 3 ? 1 : 0, 3.6, dt); if (this.ring) return this.loop(dt);
-    const wet = w.wet(S.x, S.z); if (wet !== this.wet) { this.wet = wet; this.ev('surface', wet); } const home = wet === boat;
+    const wet = w.wet(S.x, S.z); if (wet !== this.wet) { this.wet = wet; this.ev('surface', wet); } const home = wet === boat || !!D.amphi;
     // go, stop, back up
     const m = Math.hypot(x, y), back = slow || (y < -.45 && -y > Math.abs(x)), go = stop ? 0 : turbo ? 1 : back ? 0 : clamp((m - .12) / .55), sl = clamp(Math.sin(this.p) * 1.5, -.5, .5); let top = D.spd * (this.mul || 1) * (home ? 1 : boat ? .62 : .66) * (turbo ? 1.72 : 1) * (1 - sl * .55); if (!boat && !wet && !this.onRoad && !D.rough) top *= .84;
     const cap = this.cap; if (stop) this.v = damp(this.v, 0, 4.2, dt); else if (back) this.v = this.v > 2 ? Math.max(0, this.v - 62 * dt) : damp(this.v, -D.spd * .3, 1.6, dt); else if (cap && this.v > cap && !this.air) this.v = damp(this.v, cap, 5, dt); else { const tv = Math.min(go * top, cap || 1e9); this.v = damp(this.v, tv, this.air ? .25 : tv > this.v ? (turbo ? 1.7 : 1.25) * (D.acc || 1) : go ? 1.3 : boat ? .5 : .75, dt); if (!go && Math.abs(this.v) < .6) this.v = 0; }

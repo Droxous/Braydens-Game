@@ -31,7 +31,7 @@ import { license } from './school.js';
 import { look } from './me.js';
 import { shelf } from './photo.js';
 import './beasts.js';
-import { Pics, syncMine } from './maker.js'; syncMine();
+import { Pics, syncMine } from './maker.js'; import './garage.js'; syncMine();
 import { fmt } from './missions.js';
 import { input, readInput, onAction, setHold, setPlaying, bindStick, pollPad, two, readTwo } from './input.js';
 import { unlockAudio, applyAudio, startEngine, stopEngine, engineUpdate, sfx, playMusic, musicTick, say, hush, suspendAudio } from './audio.js';
