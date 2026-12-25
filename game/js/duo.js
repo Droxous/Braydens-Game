@@ -30,7 +30,7 @@ export class Duo {
   }
   /* ---------- the setup screen ---------- */
   list(k) { return PLANES.filter(p => kindOf(p) === k && isOpen(p)); }
-  places() { return [...(this.cfg.k === 'car' ? ['mine'] : []), ...ZONES.map(z => z.id)]; }
+  places() { return [...(this.cfg.k === 'car' ? ['mine'] : []), ...ZONES.filter(z => !z.only).map(z => z.id)]; }
   turn(i, d) { const { k, v } = this.cfg, L = this.list(k), n = L.findIndex(p => p.id === v[k][i]); v[k][i] = L[(n + d + L.length) % L.length].id; this.show(); say(planeById(v[k][i]).name, true); }
   zone(d) { const L = this.places(), n = L.indexOf(this.cfg.z); this.cfg.z = L[(n + d + L.length) % L.length]; this.show(); say($('#z2 b').textContent, true); }
   open() { two.on = true; twoPlug(); this.show(); }

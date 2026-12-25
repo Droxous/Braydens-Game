@@ -32,7 +32,7 @@ const J = {
   sr71: SKY.spy, b2: SKY.spy, f117: SKY.spy, p51: SKY.chase, spitfire: SKY.chase, redbaron: SKY.chase, apache: SKY.chase, b52: SKY.drop, c130: SKY.drop, c17: SKY.drop, shuttle: tour({ t: 'Space tour!', go: 'Your astronauts want to see the world!' })
 };
 export const jobFor = d => J[d.id] || { fighter: SKY.chase, cargo: SKY.drop, military: SKY.drop }[d.cat] || SKY.tour;
-const PEOPLE = { moon: ['astro'], toys: ['teddy', 'kid', 'robot'], dinos: ['camper', 'kid', 'dino'], safari: ['camper', 'kid', 'tourist'], pirates: ['tourist', 'clown', 'camper'], speedway: ['kid', 'clown', 'granny', 'tourist'] };
+const PEOPLE = { moon: ['astro'], mars: ['astro', 'robot'], cape: ['astro', 'kid', 'tourist'], toys: ['teddy', 'kid', 'robot'], dinos: ['camper', 'kid', 'dino'], safari: ['camper', 'kid', 'tourist'], pirates: ['tourist', 'clown', 'camper'], speedway: ['kid', 'clown', 'granny', 'tourist'] };
 
 export class Job {
   constructor(ms, quiet) {
@@ -41,7 +41,7 @@ export class Job {
     this[this.s.k === 'chase' ? this.air ? 'mkSky' : 'mkChase' : 'mk_' + this.s.k](); this.par = this.trip / (d.spd * (this.air ? .95 : .72)) + 12 + this.st.length * 5;
   }
   /* ---------- finding good places ---------- */
-  who(i) { let k = this.s.who; if (k === 'people') { const P = PEOPLE[this.w.zone.id] || ['kid', 'tourist', 'granny', 'camper']; k = P[(i + this.k0) % P.length]; } else if (Array.isArray(k)) k = k[(i + this.k0) % k.length]; if (this.w.zone.space && /kid|camper|granny|tourist|swimmer|raft|dinghy/.test(k)) k = 'astro'; return k; }
+  who(i) { let k = this.s.who; if (k === 'people') { const P = PEOPLE[this.w.zone.id] || ['kid', 'tourist', 'granny', 'camper']; k = P[(i + this.k0) % P.length]; } else if (Array.isArray(k)) k = k[(i + this.k0) % k.length]; if ((this.w.zone.space || this.w.zone.id === 'mars') && /kid|camper|granny|tourist|swimmer|raft|dinghy/.test(k)) k = 'astro'; return k; }
   ok(x, z, r, sea, road) {
     const w = this.w; if (Math.hypot(x, z) > (this.air ? 5900 : 6380)) return false; let lo = 1e9, hi = -1e9; for (let i = 0; i < 9; i++) { const a = i / 8 * TAU, q = i < 8 ? r : 0, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q, h = w.h(X, Z); if (sea ? h > -2.2 : !this.dry && h < 1.2) return false; lo = Math.min(lo, h); hi = Math.max(hi, h); if (w.nearHit(X, Z, 5)) return false; } if (!sea && hi - lo > Math.max(3.4, r * .4)) return false;
     if (road && road.near(x, z).d < road.w + r * .75) return false; for (const u of this.used) if (Math.hypot(u[0] - x, u[1] - z) < u[2] + r + 14) return false; const A = w.airport; if (A) { const [u, v] = A.local(x, z); if (Math.abs(u) < 90 + r && Math.abs(v) < A.L + 160) return false; } for (const L of w.loops) if (Math.hypot(L.x - x, L.z - z) < 90) return false; for (const s of w.spots) if (r > 10 && Math.hypot(s.x - x, s.z - z) < Math.min(s.r * .3, 90)) return false;
