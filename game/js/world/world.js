@@ -30,11 +30,12 @@ export class World {
     this.terrain = new Terrain(z, z.void ? { ...this.q, grid: 64 } : this.q, this.sky); await this.terrain.generate(progress); this.g.add(this.terrain.g); if (z.void) this.terrain.g.visible = false;
     if (A) this.airport = makeAirport(this, A); z.build(this); roadside(this); this.finishBuildings(); progress(1);
   }
+  port(A) { return makeAirport(this, A); }
   h(x, z) { return this.terrain.heightAt(x, z); }
   ground(x, z) { const h = this.h(x, z); return this.zone.water === false ? h : Math.max(h, 0); }
   wet(x, z) { return this.zone.water !== false && this.h(x, z) < -.5; }
   // what a wheel stands on: the ground, or a ramp that is not far above it
-  floor(x, z, y = 1e9) { let g = this.ground(x, z); const L = this.decks.get(Math.floor(x / 100) * 1000 + Math.floor(z / 100)); if (L) for (const d of L) { const dx = x - d.x, dz = z - d.z, lx = dx * d.c - dz * d.s, lz = dx * d.s + dz * d.c; if (Math.abs(lx) > d.w || Math.abs(lz) > d.l) continue; const t = d.y + d.h * Math.pow(1 - Math.abs(lz) / d.l, 1.15); if (t > g && y > t - 7) g = t; } return this.track ? this.track.floor(x, z, y, g) : g; }
+  floor(x, z, y = 1e9) { let g = this.ground(x, z); const L = this.decks.get(Math.floor(x / 100) * 1000 + Math.floor(z / 100)); if (L) for (const d of L) { const dx = x - d.x, dz = z - d.z, lx = dx * d.c - dz * d.s, lz = dx * d.s + dz * d.c; if (Math.abs(lx) > d.w || Math.abs(lz) > d.l) continue; const t = d.y + d.h * Math.pow(1 - Math.abs(lz) / d.l, 1.15); if (t > g && y > t - 7) g = t; } const T = this.track || this.town; return T ? T.floor(x, z, y, g) : g; }
   // a jump you can take from both sides
   ramp(x, z, ry, { w = 9, l = 30, h = 8, y, col = ['#ff8a1f', '#ffffff'] } = {}) {
     const d = { x, z, w, l, h, y: y ?? this.ground(x, z), c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(w, l); for (let i = Math.floor((x - R) / 100); i <= (x + R) / 100; i++) for (let j = Math.floor((z - R) / 100); j <= (z + R) / 100; j++) { const k = i * 1000 + j; (this.decks.get(k) || this.decks.set(k, []).get(k)).push(d); } this.ramps.push(d);
@@ -56,7 +57,7 @@ export class World {
   photo(name, p, r, fact) { this.life.push({ name, p, r, fact, up: 0, big: true }); }
   spot(name, x, z, y, r, fact, ico) { this.spots.push({ name, x, z, y: y + this.ground(x, z), r, fact, ico, id: this.zone.id + ':' + name }); }
   solid(x, z, hx, hz, top, { y0, ry = 0, bot = -50, into = this.cells } = {}) { const g = y0 ?? this.ground(x, z), b = { x, z, hx, hz, y0: g + bot, y1: g + top, c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(hx, hz); for (let i = Math.floor((x - R) / 200); i <= (x + R) / 200; i++) for (let j = Math.floor((z - R) / 200); j <= (z + R) / 200; j++) { const k = i * 1000 + j; (into.get(k) || into.set(k, []).get(k)).push(b); } return b; }
-  hit(p, r) { const k = Math.floor(p.x / 200) * 1000 + Math.floor(p.z / 200); return this.hitIn(this.cells.get(k), p, r) || (this.track ? this.hitIn(this.track.boxes.get(k), p, r) : null); }
+  hit(p, r) { const k = Math.floor(p.x / 200) * 1000 + Math.floor(p.z / 200); return this.hitIn(this.cells.get(k), p, r) || (this.track || this.town ? this.hitIn((this.track || this.town).boxes.get(k), p, r) : null); }
   hitIn(L, p, r) { if (!L) return null; for (const b of L) { if (p.y - r * .5 > b.y1 || p.y + r * .5 < b.y0) continue; const dx = p.x - b.x, dz = p.z - b.z, lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c; if (Math.abs(lx) < b.hx + r && Math.abs(lz) < b.hz + r) return { b, lx, lz }; } return null; }
   building(x, z, w, h, d, col, { ry = 0, style = 0, y, solid = true } = {}) { const g = y ?? this.ground(x, z) - 2; this.bl.push([x, g, z, w, h, d, ry, col, style, this.r()]); if (solid) this.solid(x, z, w / 2, d / 2, h, { y0: g, ry }); }
   tower(x, z, w, h, d, col, o = {}) { const n = o.steps || 1; let y = o.y ?? this.ground(x, z) - 2; for (let i = 0; i < n; i++) { const k = 1 - i / n * (o.taper || .5), hh = h * (i ? .62 ** i : 1) / (1 + (n > 1 ? .62 : 0) + (n > 2 ? .38 : 0)); this.building(x, z, w * k, hh, d * k, col, { ...o, y }); y += hh; } return y; }
@@ -83,11 +84,11 @@ export class World {
     this.anim((t, dt) => { L.forEach((o, i) => { o.a += o.v * o.d * dt; const off = o.line + 4 * o.d * (o.ax ? 1 : -1), u = o.ax ? o.a : off, v = o.ax ? off : o.a, x = u * c + v * s, z = -u * s + v * c; if (!inside(x, z)) { o.d *= -1; o.a += o.v * o.d * dt * 3; } const dx = (o.ax ? c : s) * o.d, dz = (o.ax ? -s : c) * o.d; m.setMatrixAt(i, _m.compose(_p.set(x, this.h(x, z) + .3, z), _q.setFromAxisAngle(UP, Math.atan2(dx, dz)), _s.setScalar(1.15))); }); m.instanceMatrix.needsUpdate = true; });
   }
   update(dt, cam, plane, cam2) { // cam2: the second player's view, on a split screen
-    this.t += dt; this.terrain.update(cam, dt, cam2); if (this.track) { const c = this.track, d = o => Math.hypot(o.position.x - c.cx, o.position.z - c.cz); c.update(dt, cam2 && d(cam2) < d(cam) ? cam2 : cam); } if (this.bu) this.bu.uNight.value = this.sky.night; for (const f of this.anims) f(this.t, dt, plane, cam); this.honk = 0; for (const n of this.nightLights) n.visible = this.sky.night > .25;
+    this.t += dt; this.terrain.update(cam, dt, cam2); if (this.track) { const c = this.track, d = o => Math.hypot(o.position.x - c.cx, o.position.z - c.cz); c.update(dt, cam2 && d(cam2) < d(cam) ? cam2 : cam); } if (this.town) { if (this.town.fresh) this.town.fresh = false; else this.town.update(dt, cam, plane); } if (this.bu) this.bu.uNight.value = this.sky.night; for (const f of this.anims) f(this.t, dt, plane, cam); this.honk = 0; for (const n of this.nightLights) n.visible = this.sky.night > .25;
     this.see(cam);
   }
   see(cam) { // what this camera needs
     if (this.terrain.wu) this.terrain.water.position.set(Math.round(cam.position.x / 50) * 50, 0, Math.round(cam.position.z / 50) * 50); const Q = this.q.lod; for (const s of this.sectors) s.m.visible = Math.hypot(cam.position.x - s.x, cam.position.z - s.z) - s.r < s.far * Q;
   }
-  dispose() { this.scene.remove(this.g); this.track?.dispose(); disposeTree(this.g); this.terrain.dispose(); }
+  dispose() { this.scene.remove(this.g); this.track?.dispose(); this.town?.dispose(); disposeTree(this.g); this.terrain.dispose(); }
 }

@@ -135,6 +135,24 @@
     </div>
   </section>
 
+  <section class="scr" id="isle">
+    <div id="idraw"></div>
+    <div id="itop">
+      <button class="btn round white" id="i-back" aria-label="Main menu"><i data-i="home"></i></button>
+      <button id="i-lv"></button>
+      <div class="stars"><i data-i="star"></i><b id="i-stars">0</b></div>
+      <button class="btn round white" id="i-night" aria-label="Day or night"><i data-i="moon"></i></button>
+      <div id="ihint"></div>
+      <button class="btn big coral" id="i-go"><i data-i="play"></i><span>Play!</span></button>
+    </div>
+    <button id="i-wish" hidden><em></em><span></span></button>
+    <div id="ibot">
+      <div id="itool"><b id="i-nm"></b><button class="btn sky" id="i-turn"><i data-i="turn"></i><span>Turn</span></button><button class="btn pinkb" id="i-col"><i data-i="brush"></i><span>Color</span></button><button class="btn white" id="i-away"><i data-i="trash"></i><span>Put away</span></button><button class="btn mint" id="i-ok"><i data-i="check"></i><span>OK</span></button></div>
+      <div class="sbar"><div id="itabs"></div><button class="btn white" id="i-undo" aria-label="Undo"><i data-i="undo"></i><span>Undo</span></button></div>
+      <div id="icards"></div>
+    </div>
+  </section>
+
   <section class="scr" id="two">
     <header>
       <button class="btn round white" id="b-2-back" aria-label="Main menu"><i data-i="home"></i></button>
@@ -249,7 +267,14 @@
   <section class="modal" id="bmenu">
     <div class="sheet">
       <div class="mh"><h1>What do you want to build?</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
-      <div class="bm"><button class="tile sun" id="bm-plane"><span class="pth mkp"></span><span>A plane</span></button><button class="tile sky" id="bm-car"><span class="pth mkc"></span><span>A car</span></button><button class="tile coral" id="bm-boat"><span class="pth mkb"></span><span>A boat</span></button><button class="tile mint" id="bm-track"><span class="pth bld"></span><span>A race track</span></button><button class="tile grape" id="bm-me"><span class="pth pil"></span><span>My pilot</span></button></div>
+      <div class="bm"><button class="tile sun" id="bm-plane"><span class="pth mkp"></span><span>A plane</span></button><button class="tile sky" id="bm-car"><span class="pth mkc"></span><span>A car</span></button><button class="tile coral" id="bm-boat"><span class="pth mkb"></span><span>A boat</span></button><button class="tile mint" id="bm-track"><span class="pth bld"></span><span>A race track</span></button><button class="tile pink" id="bm-isle"><span class="pth isl"></span><span>My island</span></button><button class="tile grape" id="bm-me"><span class="pth pil"></span><span>My pilot</span></button></div>
+    </div>
+  </section>
+
+  <section class="modal" id="iplay">
+    <div class="sheet">
+      <div class="mh"><h1>Explore your island!</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
+      <div class="tiles" id="ip-k"><button class="tile sun" data-k="walk"><i data-i="walk"></i><span>Walk</span></button><button class="tile coral" data-k="car"><i data-i="car"></i><span>Drive</span></button><button class="tile sky" data-k="air"><i data-i="plane"></i><span>Fly</span></button><button class="tile mint" data-k="boat"><i data-i="boat"></i><span>Sail</span></button></div>
     </div>
   </section>
 

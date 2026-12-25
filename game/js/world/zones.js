@@ -11,6 +11,7 @@ import { fresh } from './zones4.js';
 import { candy } from './zones6.js';
 import { jungle } from './zones7.js';
 import { ghost } from './zones8.js';
+import { mine } from './zones9.js';
 import { railway } from './rails.js';
 
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -297,6 +298,6 @@ Z({
 
 // river carving runs after everything else so rivers always cut cleanly
 ZONES.splice(ZONES.length - 1, 0, far.reef, far.cape, far.orbit); ZONES.push(far.mars, far.saturn);
-const HELP = { herd, sailing, balloons, birds, traffic, town, spinner, railway, land, isle, lamp }; ZONES.splice(1, 0, ...more(HELP)); ZONES.splice(3, 0, ...fresh(HELP), candy(HELP), jungle(HELP), ghost(HELP));
+const HELP = { herd, sailing, balloons, birds, traffic, town, spinner, railway, land, isle, lamp, volcano, whales, sailboat: c => L.sailboat(c).mesh() }; ZONES.splice(1, 0, ...more(HELP)); ZONES.splice(3, 0, ...fresh(HELP), candy(HELP), jungle(HELP), ghost(HELP)); ZONES.splice(1, 0, mine(HELP));
 for (const z of ZONES) if (z.carve) { const h = z.height; z.height = (x, y) => z.carve(x, y, h(x, y)); }
 export const zoneById = id => ZONES.find(z => z.id === id) || ZONES[0];
