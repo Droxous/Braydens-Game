@@ -170,7 +170,7 @@ const next = t => ({ day: 'sunset', sunset: 'night', night: 'day' })[t] || 'day'
 let sonic = 0, lastTrick = 0;
 const photo = new Camera(ctx); function takePhoto() { if (state !== 'fly' || ui.busy || intro || player.group.visible === false) return sfx.no(); state = 'photo'; setHold('boost', false); setHold('slow', false); stopEngine(); wx.quiet(); ui.hint(''); ui.show('photo'); photo.enter(); }
 function action(a) {
-  if (state === 'photo') { if (/^(pause|camera|photo|home)$/.test(a)) photo.exit(); else if (a === 'action' || a === 'trick') photo.card ? photo.hideCard() : photo.shoot(); return; } if (a === 'photo') return takePhoto();
+  if (state === 'photo') { if (/^(pause|camera|photo|home)$/.test(a)) photo.exit(); else if (/^(action|trick|ok)$/.test(a)) photo.card ? photo.hideCard() : photo.shoot(); return; } if (a === 'photo') return takePhoto();
   if (state === 'pause') { if (a === 'pause' && ui.modal === 'pause') resume(); return; } if (state !== 'fly') return;
   if (a === 'pause') { sfx.tap(); return pause(); } if (a === 'map' || a === 'home') { sfx.tap(); return go(a === 'map' ? a : 'title'); }
   if (a === 'hop' || a === 'land' && (flight === foot || flight.state === 'ground' || flight === drive)) return hop(); if (flight === foot) { if (a === 'swap') { if (missions.job) return sfx.no(); const o = parked.find(q => q.own); if (o) return climb(o); return swapPlane(); } if (a === 'action') { if (!missions.job?.fire?.('x')) stroll?.act(); acts++; return; } if (a === 'job' && !missions.nextPart) return; if (a === 'race') return; }

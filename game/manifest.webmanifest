@@ -1,7 +1,7 @@
 {
   "name": "Sky Adventure",
   "short_name": "Sky Adventure",
-  "description": "Fly 45 planes around the world in a 3D game for kids.",
+  "description": "Fly, drive and sail around the world and out to space in a 3D game for kids.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
