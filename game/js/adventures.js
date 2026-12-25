@@ -15,6 +15,7 @@ import { SOCCER } from './soccer.js';
 import { CRASH } from './crash.js';
 import { BUILD } from './build.js';
 import { FARM } from './farm.js';
+import { WILD } from './wild.js';
 const $ = s => document.querySelector(s);
 // three shelves, so that everything is easy to find
 export const GROUPS = [['tale', 'Stories', 'book'], ['work', 'Jobs', 'cap'], ['fun', 'Games', 'trophy']];
@@ -26,6 +27,7 @@ export const ADV = [
   { id: 'train', name: 'Train driver', say: 'Drive four real trains! Choo choo!', col: '#c9402a', g: 'work', parts: TRAIN },
   { id: 'build', name: 'Bridge builder', say: 'Dig, push, lift and roll. Build a giant bridge!', col: '#ff8a1f', g: 'work', parts: BUILD },
   { id: 'farm', name: 'Farm life', say: 'Plant, harvest, feed the animals and grow a giant pumpkin!', col: '#4fa83a', g: 'work', parts: FARM },
+  { id: 'wild', name: 'Animal life', say: 'Be an eagle, a bee, a dolphin, a dragon and a T. rex!', col: '#d9822b', g: 'fun', parts: WILD },
   { id: 'soccer', name: 'Car soccer', say: 'Kick the giant ball with your car and win the golden cup!', col: '#1fa85a', g: 'fun', parts: SOCCER },
   { id: 'smash', name: 'Smash yard', say: 'Bowling, towers, jelly and a wrecking ball! Boom!', col: '#ff7a1f', g: 'fun', parts: CRASH },
   { id: 'show', name: 'Air show', say: 'Tricks, smoke and fireworks!', col: '#e0457b', g: 'fun', parts: SHOW },

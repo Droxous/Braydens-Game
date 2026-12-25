@@ -22,7 +22,7 @@ export class Drive {
   }
   startTrick(x, y) {
     if (this.trick || this.ring || this.hold > 0) return false; if (this.def.dive && this.wet && !this.air) { this.trick = { k: 'dive', a: 0, t: 0, T: 2.7 }; return 'dive'; }
-    const k = Math.abs(y) > .55 && Math.abs(y) > Math.abs(x) ? 'loop' : Math.abs(x) > .35 ? 'roll' : 'spin'; if (!this.air) { this.vy = 24; this.air = true; this.airT = 0; this.pos.y += .4; } this.dir = -(this.dir || 1); this.trick = { k, a: 0, t: 0, T: this.low ? 1.5 : 1.02, d: k === 'loop' ? (y > 0 ? -1 : 1) : k === 'roll' ? (x > 0 ? -1 : 1) : this.dir }; return k;
+    const k = Math.abs(y) > .55 && Math.abs(y) > Math.abs(x) ? 'loop' : Math.abs(x) > .35 ? 'roll' : this.def.leap ? 'loop' : 'spin'; if (!this.air) { this.vy = this.def.leap ? 31 : 24; this.air = true; this.airT = 0; this.pos.y += .4; } this.dir = -(this.dir || 1); this.trick = { k, a: 0, t: 0, T: this.low ? 1.5 : this.def.leap ? 1.3 : 1.02, d: k === 'loop' ? (y > 0 || this.def.leap && y > -.3 ? -1 : 1) : k === 'roll' ? (x > 0 ? -1 : 1) : this.dir }; return k;
   }
   update(dt, I, w) {
     const D = this.def, S = this.pos, boat = this.boat; this.t += dt; this.cool -= dt; this.low = !!(w.zone.space || w.zone.low); let x = I.x, y = I.y, turbo = I.boost || this.padT > 0, slow = I.slow; this.padT -= dt; if (this.hold > 0) { this.hold -= dt; x = y = 0; turbo = slow = false; } const stop = this.brake > 0; if (stop) { this.brake -= dt; y = 0; turbo = slow = false; } this.boostK = damp(this.boostK, turbo && this.v > 3 ? 1 : 0, 3.6, dt); if (this.ring) return this.loop(dt);

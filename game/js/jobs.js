@@ -31,6 +31,10 @@ const J = {
   waterbomber: { k: 'fire', ico: 'fire', act: 'water', t: 'Water bomber!', go: 'Houses are on fire! Fly over them and drop water!' }, sleigh: drops({ t: 'Presents for everyone!', go: 'Ho ho ho! Drop a present to all the kids!', who: 'kid', bub: 'Santa!' }), paper: drops({ ico: 'letter', t: 'Air mail!', go: 'Drop a letter to everyone who is waiting!', who: 'people', bub: 'Mail?' }),
   sr71: SKY.spy, b2: SKY.spy, f117: SKY.spy, p51: SKY.chase, spitfire: SKY.chase, redbaron: SKY.chase, apache: SKY.chase, b52: SKY.drop, c130: SKY.drop, c17: SKY.drop, shuttle: tour({ t: 'Space tour!', go: 'Your astronauts want to see the world!' })
 };
+Object.assign(J, { // the animals help, too
+  eagle: tour({ t: 'Eagle eyes!', go: 'Eagles see everything! Take photos of famous places!', spy: 1 }), bee: drops({ t: 'Honey for everyone!', go: 'Bzzz! Drop sweet honey to all your friends!', who: 'people', bub: 'Honey!' }), ptero: J.dragon, trex: chase({ t: 'Dino chase!', go: 'A silly robber took the dino eggs! Run after that car!' }), elephant: J.fire, cheetah: chase({ t: 'Fast as the wind!', go: 'A robber took the money! Only a cheetah is fast enough!' }),
+  dolphin: { ...J.speed, t: 'Dolphin rescue!', go: 'People fell in the water! Bring them to the rescue station!' }, turtle: { ...J.sail, t: 'Turtle rescue!', go: 'People are drifting on rafts! Carry them to the island!' }, orca: chase({ t: 'Orca patrol!', go: 'Sneaky pirates took the gold! Swim after that ship!' })
+});
 export const jobFor = d => J[d.id] || { fighter: SKY.chase, cargo: SKY.drop, military: SKY.drop }[d.cat] || SKY.tour;
 const PEOPLE = { moon: ['astro'], mars: ['astro', 'robot'], cape: ['astro', 'kid', 'tourist'], toys: ['teddy', 'kid', 'robot'], dinos: ['camper', 'kid', 'dino'], safari: ['camper', 'kid', 'tourist'], pirates: ['tourist', 'clown', 'camper'], speedway: ['kid', 'clown', 'granny', 'tourist'] };
 
