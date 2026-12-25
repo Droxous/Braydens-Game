@@ -2,7 +2,7 @@
 import sys, json, glob, os, math
 from PIL import Image, ImageDraw, ImageFilter
 A, G = sys.argv[1:3]; I = os.path.join(G, 'img'); os.makedirs(I, exist_ok=True)
-Z = 'islands speedway pirates toys newyork europe egypt canyon everest northpole japan australia safari dinos moon'.split()
+Z = 'islands speedway pirates toys newyork europe egypt canyon everest northpole japan australia safari dinos reef cape orbit moon mars saturn'.split()
 P = sorted(glob.glob(f'{A}/plane-*.png')); s = Image.new('RGBA', (9 * 260, math.ceil(len(P) / 9) * 162), (0, 0, 0, 0))
 for i, f in enumerate(P): s.alpha_composite(Image.open(f).convert('RGBA').resize((260, 162), Image.LANCZOS), (i % 9 * 260, i // 9 * 162))
 s.save(f'{I}/planes.webp', quality=84, method=6)
@@ -17,6 +17,15 @@ for i, (k, n, f) in enumerate(L): s.paste(Image.open(f).convert('RGB').resize((1
 s.save(f'{I}/stickers.webp', quality=80, method=6)
 open(os.path.join(G, 'js/stickers.js'), 'w').write('// Made by tools/pack-art.py: every landmark sticker, in sprite-sheet order.\nexport const STICKERS = ' + json.dumps([[k, n] for k, n, _ in L], ensure_ascii=False) + ';\n')
 for z in Z: Image.open(f'{A}/zone-{z}.png').convert('RGB').resize((960, 600), Image.LANCZOS).save(f'{I}/zone-{z}.webp', quality=80, method=6)
+# the cards of the adventures, and the big picture on the title screen: three of them in slanted slices
+def card(f, box=None, size=(720, 450)): im = Image.open(f'{A}/{f}.png').convert('RGB'); return im.crop(box or (0, 0, *im.size)).resize(size, Image.LANCZOS)
+for k, box in dict(story=None, space=(120, 0, 1080, 600), sea=(300, 90, 1200, 653), train=(180, 60, 1068, 615), show=(200, 0, 1120, 575), tower=(150, 20, 1200, 676)).items(): card('adv-' + k, box).save(f'{I}/adv-{k}.webp', quality=80, method=6)
+card('maker').save(f'{I}/maker.webp', quality=82, method=6)
+W, H, k, sl, a, b = 1280, 800, 2, 90, 400, 900; big = Image.new('RGB', (W, H), (255, 255, 255))
+for f, x, y, h, x0, x1 in [('space', 470, 50, 700, 0, a), ('story', 600, 0, 750, a, b), ('sea', 326, 90, 640, b, W)]: # picture, corner and height of the part, slice from .. to
+    w = x1 - x0 + (sl if x1 < W else 0); im = card('adv-' + f, (x, y, x + round(w * h / H), y + h), (w, H)); c = Image.new('RGB', (W, H)); c.paste(im, (x0, 0)); m = Image.new('L', (W * k, H * k), 0); L0, R0 = (x0 + 7 if x0 else -99), (x1 - 7 if x1 < W else W + 99)
+    ImageDraw.Draw(m).polygon([(q * k, r * k) for q, r in [(L0 + sl, 0), (R0 + sl, 0), (R0, H), (L0, H)]], fill=255); big.paste(c, (0, 0), m.resize((W, H), Image.LANCZOS))
+big.resize((960, 600), Image.LANCZOS).save(f'{I}/adv.webp', quality=82, method=6)
 # app icon: the jumbo jet in front of a big sun
 N = 1024; ic = Image.new('RGB', (N, N)); d = ImageDraw.Draw(ic)
 for y in range(N): t = y / N; d.line([(0, y), (N, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip((22, 104, 214), (120, 208, 255))))
