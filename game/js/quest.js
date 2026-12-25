@@ -37,7 +37,7 @@ export class Quest {
   hit() { }
   shot(o) { this.step?.shot?.(this, o); } // a photo was taken
   fire(kind) { const s = this.step; return s?.fire ? s.fire(this, kind) !== false : false; }
-  end(fast) { if (this.gone) return; this.d.end?.(this); const s = this.step; if (!this.done) s?.stop?.(this); this.f.guide = false; this.f.mul = 1; this.ui.hint(''); this.ui.talk(null); if (!this.done) this.release(); if (fast) this.dispose(); else { this.after = 9; this.step = null; } }
+  end(fast) { if (this.gone) return; this.d.end?.(this); const s = this.step; if (!this.done) s?.stop?.(this); this.f.guide = false; this.f.mul = 1; this.ui.hint(''); this.ui.talk(null); this.ui.ask(null); if (!this.done) this.release(); if (fast) this.dispose(); else { this.after = 9; this.step = null; } }
   dispose() { if (this.gone) return; this.gone = true; this.d.dispose?.(this); for (const b of this.solids) b.y1 = -1e6; this.ms.g.remove(this.g); disposeTree(this.g); if (this.ms.old === this) this.ms.old = null; if (this.ms.job === this) this.ms.job = null; }
   solid(...a) { const b = this.w.solid(...a); this.solids.push(b); return b; }
   // good places: along the road for wheels and boats, along the scenic path for wings
@@ -69,6 +69,8 @@ export const S = {
   tap: (o = {}) => ({ act: 'star', ...o, start(q) { this.hot = 0; this.T = o.auto || 8; o.start?.call(this, q); q.ui.pulse('#b-act', true); }, fire() { this.hot = 1; }, update(q, dt, t) { o.tick?.call(this, q, dt, t); this.T -= dt; if (this.hot || this.T <= 0) { q.ui.pulse('#b-act', false); return true; } }, stop(q) { q.ui.pulse('#b-act', false); o.stop?.call(this, q); } }),
   // somebody talks: lines are [who, text]
   talk: (lines, o = {}) => ({ done: 0, tools: '', help(q, I) { if (q.gnd) { q.f.brake = Math.max(q.f.brake || 0, .2); I.x = I.y = 0; } else I.slow = !q.f.def.dive || Math.abs(q.f.v) > 14; I.boost = false; }, ...o, start(q) { this.over = false; q.ui.talk(val(lines, q), () => { this.over = true; }); o.start?.call(this, q); }, fire(q) { q.ui.talkNext(); }, update(q, dt, t) { o.tick?.call(this, q, dt, t); return this.over; }, stop(q) { q.ui.talk(null); o.stop?.call(this, q); } }),
+  // a question with a few big answers: {q, say, o: [{t: text, h: picture}], ok: number, yes, no}
+  quiz: (d, o = {}) => ({ done: 0, tools: '', ico: 'talk', text: 'A question!', help(q, I) { if (q.gnd) { q.f.brake = Math.max(q.f.brake || 0, .2); I.x = I.y = 0; } else { I.slow = true; I.y = Math.max(I.y, .02); } I.boost = I.go = false; }, ...o, start(q) { this.over = 0; const v = val(d, q); q.ui.ask(v, n => { q.bad = (q.bad || 0) + n; this.over = 1; v.done?.(n); }); }, update() { return this.over; }, stop(q) { q.ui.ask(null); } }),
   // switch to another ride, right here or at a place
   ride: (id, at, o = {}) => ({ done: 0, start(q) { q.c.ride(val(id, q), at ? val(at, q) : null); o.start?.call(this, q); }, update: () => true }),
   land: (o = {}) => ({ ico: 'land', text: 'Land the plane', tip: 'Tap Land for me, or fly to the runway', landing: true, ...o, goal(q) { const A = q.w.airport; return q.f.state === 'ground' ? null : V2.set(A.x, A.h + 40, A.z); }, help: false, update(q) { return q.f.state === 'ground' && q.f.v < 2; } })

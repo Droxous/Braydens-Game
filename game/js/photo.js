@@ -68,7 +68,7 @@ export class Camera {
     const rec = { k, name, n, z: z.id, t: Date.now(), url, fact: o?.fact || '' }, better = mine || n >= was; if (better) shelf.put(rec); if (!mine) save.photos[k] = Math.max(was, n); store(); if (mine) this.trim(); this.last = { ...rec, o, self: me }; const gain = !mine && !was ? 3 + (n === 3 ? 2 : 0) : !mine && n > was ? 2 : 0; if (gain) c.missions.award(gain);
     $('#po-img').src = url; $('#po-t').textContent = name; $('#po-s').innerHTML = o ? stars(n) : ''; $('#po-f').textContent = rec.fact; $('#po-n').textContent = mine ? '' : !was ? 'New in your album!' : n > was ? 'Your best one yet!' : ''; const P1 = $('#pola'); P1.style.setProperty('--r', (Math.random() * 6 - 3).toFixed(1) + 'deg'); setTimeout(() => { P1.classList.add('on'); if (n === 3 && o) sfx.find(); else sfx.pop(); say(o ? `${n === 3 ? 'Wow, perfect! ' : n === 2 ? 'Great picture! ' : 'Nice! '}${me ? 'You and the ' + o.name : o.name}! ${n < 3 && !was ? 'Get closer for more stars!' : rec.fact}` : 'Click! Nice picture!', true); }, 260); c.missions.job?.shot?.(this.last);
   }
-  async trim() { const L = (await shelf.all()).filter(p => p.k.startsWith('m:')); for (const p of L.slice(30)) shelf.del(p.k); }
+  async trim() { const L = (await shelf.all()).filter(p => p.k.startsWith('m:') && p.k !== 'm:license'); for (const p of L.slice(30)) shelf.del(p.k); }
   hideCard() { $('#pola').classList.remove('on'); this.card = false; }
   exit() { if (!this.on) return; sfx.tap(); this.on = false; this.hideCard(); this.c.player.group.visible = true; $('#ph-tip').classList.remove('on'); this.c.back(); }
 }

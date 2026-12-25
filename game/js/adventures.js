@@ -10,15 +10,20 @@ import { TRAIN } from './rail.js';
 import { SHOW } from './show.js';
 import { TOWER } from './tower.js';
 import { STORY } from './story.js';
+import { SCHOOL } from './school.js';
 const $ = s => document.querySelector(s);
+// three shelves, so that everything is easy to find
+export const GROUPS = [['tale', 'Stories', 'book'], ['work', 'Jobs', 'cap'], ['fun', 'Games', 'trophy']];
 export const ADV = [
-  { id: 'story', name: 'Star story', say: 'Catch silly Professor Pickle and bring the ten golden stars home!', col: '#6a2fb0', parts: STORY },
-  { id: 'space', name: 'Space trip', say: 'Blast off to Mars and Saturn!', col: '#5b34c4', parts: SPACE },
-  { id: 'sea', name: 'Under the sea', say: 'Whales, sharks and sunken treasure!', col: '#0f8fc4', parts: SEA },
-  { id: 'train', name: 'Train driver', say: 'Drive four real trains! Choo choo!', col: '#c9402a', parts: TRAIN },
-  { id: 'show', name: 'Air show', say: 'Tricks, smoke and fireworks!', col: '#e0457b', parts: SHOW },
-  { id: 'tower', name: 'Control tower', say: 'Guide every plane to the right gate!', col: '#1f7ae6', parts: TOWER }
+  { id: 'story', name: 'Star story', say: 'Catch silly Professor Pickle and bring the ten golden stars home!', col: '#6a2fb0', g: 'tale', parts: STORY },
+  { id: 'space', name: 'Space trip', say: 'Blast off to Mars and Saturn!', col: '#5b34c4', g: 'tale', parts: SPACE },
+  { id: 'sea', name: 'Under the sea', say: 'Whales, sharks and sunken treasure!', col: '#0f8fc4', g: 'tale', parts: SEA },
+  { id: 'school', name: 'Pilot school', say: 'Learn to fly, and get a real pilot license!', col: '#2f8bff', g: 'work', parts: SCHOOL },
+  { id: 'train', name: 'Train driver', say: 'Drive four real trains! Choo choo!', col: '#c9402a', g: 'work', parts: TRAIN },
+  { id: 'show', name: 'Air show', say: 'Tricks, smoke and fireworks!', col: '#e0457b', g: 'fun', parts: SHOW },
+  { id: 'tower', name: 'Control tower', say: 'Guide every plane to the right gate!', col: '#1f7ae6', g: 'work', parts: TOWER }
 ];
+ADV.sort((a, b) => GROUPS.findIndex(g => g[0] === a.g) - GROUPS.findIndex(g => g[0] === b.g));
 export const partKey = (a, p) => `${a.id}:${p.id}`;
 export const partOf = key => { for (const a of ADV) { const i = a.parts.findIndex(p => partKey(a, p) === key); if (i >= 0) return [a, i]; } return null; };
 export const advDone = a => a.parts.filter(p => save.adv[partKey(a, p)]).length;
@@ -32,9 +37,10 @@ export function won(c, a, i, n) { const k = partKey(a, a.parts[i]), ms = c.missi
 
 export class Adventures {
   constructor(on) { this.on = on; $('#alist').addEventListener('click', e => { const b = e.target.closest('.ac'); if (!b || $('#alist').dataset.drag) return; sfx.tap(); this.pick(b.dataset.v); }); $('#apath').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); this.part(+b.dataset.i); }); }
-  show() { $('#alist').innerHTML = ADV.map(a => { const n = advDone(a), all = a.parts.length; return `<button class="ac" data-v="${a.id}"><em style="background-image:url(img/adv-${a.id}.webp);background-color:${a.col}"></em>${n ? `<span class="ct${n === all ? ' full' : ''}">${n} / ${all}</span>` : ''}${a.name}</button>`; }).join(''); this.pick(ADV.some(a => a.id === save.last.adv) ? save.last.adv : ADV[0].id, true); }
+  group(g) { const L = ADV.filter(a => a.g === g); this.pick((L.find(a => a.id === this.seen?.[g]) || L[0]).id); }
+  show() { $('#a-g').innerHTML = GROUPS.map(([id, n, ico]) => `<button data-g="${id}"><i>${icon(ico)}</i><span>${n}</span></button>`).join(''); $('#alist').innerHTML = ADV.map(a => { const n = advDone(a), all = a.parts.length; return `<button class="ac" data-v="${a.id}"><em style="background-image:url(img/adv-${a.id}.webp);background-color:${a.col}"></em>${n ? `<span class="ct${n === all ? ' full' : ''}">${n} / ${all}</span>` : ''}${a.name}</button>`; }).join(''); this.pick(ADV.some(a => a.id === save.last.adv) ? save.last.adv : ADV[0].id, true); }
   pick(id, quiet) {
-    const a = this.a = ADV.find(a => a.id === id); document.querySelectorAll('.ac').forEach(b => { const q = b.dataset.v === id; b.classList.toggle('on', q); if (q) { const l = $('#alist'); l.scrollLeft = b.offsetLeft - l.offsetLeft - l.clientWidth / 2 + b.offsetWidth / 2; } });
+    const a = this.a = ADV.find(a => a.id === id); (this.seen ||= {})[a.g] = id; $('#a-g').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.g === a.g)); $('#b-a-lic').hidden = !(id === 'school' && save.lic); document.querySelectorAll('.ac').forEach(b => { const q = b.dataset.v === id; b.hidden = ADV.find(x => x.id === b.dataset.v).g !== a.g; b.classList.toggle('on', q); if (q) { const l = $('#alist'); l.scrollLeft = b.offsetLeft - l.offsetLeft - l.clientWidth / 2 + b.offsetWidth / 2; } });
     $('#apath').innerHTML = a.parts.map((p, i) => { const s = save.adv[partKey(a, p)] || 0; return `<button data-i="${i}" class="${s ? 'dn' : ''}" aria-label="${p.name}"><b>${i + 1}</b><span class="ts">${[1, 2, 3].map(k => `<i class="${k <= s ? 'y' : ''}">${icon('star')}</i>`).join('')}</span></button>`; }).join('<u></u>'); this.part(nextIn(a), true); if (!quiet) say(`${a.name}! ${a.say}`, true);
   }
   part(i, quiet) { this.i = i; const p = this.a.parts[i]; document.querySelectorAll('#apath button').forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }); $('#a-name').textContent = this.a.parts.length > 1 ? p.name : this.a.name; $('#a-say').textContent = this.a.parts.length > 1 ? p.place || zoneById(p.zone)?.name || '' : this.a.say; this.on.zone(p.zone ? zoneById(p.zone) : null); if (!quiet) say(p.name, true); }

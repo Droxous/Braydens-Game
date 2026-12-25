@@ -94,11 +94,11 @@
   <section class="scr" id="quests">
     <header>
       <button class="btn round white" id="b-a-back" aria-label="Main menu"><i data-i="home"></i></button>
-      <h1>Pick a quest</h1>
+      <div class="kinds" id="a-g"></div>
       <div class="stars"><i data-i="star"></i><b class="starN">0</b></div>
     </header>
     <div id="abot">
-      <div class="hrow end"><div id="ainfo"><h2 id="a-name"></h2><p id="a-say"></p></div><button class="btn big coral" id="b-a-go"><span>Go!</span></button></div>
+      <div class="hrow end"><div id="ainfo"><h2 id="a-name"></h2><p id="a-say"></p></div><button class="btn white" id="b-a-lic" hidden><i data-i="card"></i><span>My license</span></button><button class="btn big coral" id="b-a-go"><span>Go!</span></button></div>
       <div id="apath"></div>
       <div id="alist"></div>
     </div>
@@ -174,6 +174,7 @@
       <div class="stars"><i data-i="star"></i><b class="starN">0</b></div>
     </div>
     <div id="hmid"><div id="mission"><i></i><span></span><b></b></div><button class="btn small sun" id="b-job" data-a="job"><i data-i="heart"></i><span></span><kbd>J</kbd></button><div class="mine"><button class="btn small sun" id="b-race" data-a="race"><i data-i="flag"></i><span>Race!</span></button><button class="btn small white" id="b-edit" data-a="build"><i data-i="blocks"></i><span>Build</span></button></div><div id="hint"></div></div>
+    <div id="quiz"></div>
     <button id="talk"><span class="fc"></span><span class="tx"><b></b><em></em></span><i data-i="next"></i></button>
     <div id="htr">
       <canvas id="mini" width="300" height="300"></canvas>
@@ -248,8 +249,20 @@
   <section class="modal" id="bmenu">
     <div class="sheet">
       <div class="mh"><h1>What do you want to build?</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
-      <div class="bm"><button class="tile sun" id="bm-plane"><span class="pth mkp"></span><span>A plane</span></button><button class="tile mint" id="bm-track"><span class="pth bld"></span><span>A race track</span></button></div>
+      <div class="bm"><button class="tile sun" id="bm-plane"><span class="pth mkp"></span><span>A plane</span></button><button class="tile mint" id="bm-track"><span class="pth bld"></span><span>A race track</span></button><button class="tile grape" id="bm-me"><span class="pth pil"></span><span>My pilot</span></button></div>
     </div>
+  </section>
+
+  <section class="modal" id="me">
+    <div class="sheet wide">
+      <div class="mh"><h1>My pilot</h1><button class="btn round white" id="me-dice" aria-label="Surprise me"><i data-i="dice"></i></button></div>
+      <div id="me-b"><img id="me-p" alt="My pilot" draggable="false"><div id="me-r"></div></div>
+      <button class="btn big mint" id="me-ok"><i></i><span></span></button>
+    </div>
+  </section>
+
+  <section class="modal" id="lic">
+    <div class="lc"><img id="lic-i" alt="My pilot license" draggable="false"><div class="row"><button class="btn white" id="lic-me"><i data-i="brush"></i><span>New picture</span></button><button class="btn big mint" id="lic-ok"><i data-i="check"></i><span>Hooray!</span></button></div></div>
   </section>
 
   <section class="modal" id="stickers">

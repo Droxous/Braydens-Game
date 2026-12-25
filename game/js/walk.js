@@ -7,18 +7,18 @@ import { folk, wave, bubble } from './jobkit.js';
 import { Quest, S, Follower, starMesh, v3 } from './quest.js';
 import { makePlane, planeById, PLANES } from './planes.js';
 import { kindOf } from './vehicles.js';
+import { head, look, SKIN, COAT } from './me.js';
 const V = new THREE.Vector3(), V2 = new THREE.Vector3(), P = new THREE.Vector3(), DK = '#23272e', rnd = a => a[Math.floor(Math.random() * a.length)], R2 = () => Math.random() * 2 - 1;
 const SPACE = /^(moon|mars|orbit|saturn)$/, COLD = /^(northpole|everest)$/;
 export const PILOT = { id: 'pilot', name: 'Pilot', kind: 'walk', cat: 'walk', fact: '', spd: 15, turn: 3, act: 'wave', snd: 'none', o: { L: 6, pal: {} } };
 
 /* ---------- the little pilot ---------- */
-export function makePilot(zone = '') {
-  const sp = SPACE.test(zone), cold = COLD.test(zone), J = sp ? '#f4f6f8' : cold ? '#ff5648' : '#8a5a34', PA = sp ? '#e2e6ec' : '#2f5fa8', SK = '#f5c39b', BO = sp ? '#8b95a3' : '#4a2f1d', k = new Kit(), pivot = (kit, x, y, z) => { const g = new THREE.Group(), m = kit.mesh(); m.castShadow = true; g.add(m); g.position.set(x, y, z); return g; };
+export function makePilot(zone = '', L = look()) {
+  const sp = SPACE.test(zone), cold = COLD.test(zone), J = sp ? '#f4f6f8' : cold && !L.j ? '#ff5648' : COAT[L.j], PA = sp ? '#e2e6ec' : '#2f5fa8', SK = SKIN[L.s], BO = sp ? '#8b95a3' : '#4a2f1d', k = new Kit(), pivot = (kit, x, y, z) => { const g = new THREE.Group(), m = kit.mesh(); m.castShadow = true; g.add(m); g.position.set(x, y, z); return g; };
   // body: jacket with a collar, belt, scarf
   k.soft(.72, .8, .5, .2, J, 0, 1.12, 0).soft(.76, .14, .54, .06, sp ? '#ff8a1f' : cold ? '#ffffff' : '#f0dcb4', 0, .78, 0).soft(.6, .2, .5, .1, sp ? '#cfd6dd' : cold ? '#ffffff' : '#f0dcb4', 0, 1.5, 0); if (!sp) { k.torus(.24, .09, '#ff4040', 0, 1.56, 0, Math.PI / 2, 0, 0, 16).bar([.12, 1.52, .22], [.3, 1.25, .5], .08, '#ff4040', 6).bar([.12, 1.52, .22], [.05, 1.15, .52], .08, '#ff4040', 6); k.ball(.05, '#ffd12e', 0, 1.2, -.26).ball(.05, '#ffd12e', 0, 1, -.26); } else k.soft(.62, .74, .34, .1, '#cfd6dd', 0, 1.18, .36).soft(.3, .22, .1, .04, '#4a5262', 0, 1.16, -.27).ball(.05, '#ff4d4d', .07, 1.18, -.33).ball(.05, '#4cd964', -.07, 1.18, -.33);
   // a big friendly head
-  k.ball(.44, SK, 0, 2.02, 0, 1, 1, .96, 22); for (const s of [1, -1]) k.ball(.07, DK, s * .16, 2.06, -.4, 1, 1.25, .6).ball(.022, '#ffffff', s * .16 + .025, 2.1, -.445).ball(.085, '#ff9f9f', s * .27, 1.92, -.33, 1, .7, .4).ball(.1, SK, s * .43, 2.02, .02, .6, 1, 1); k.ball(.05, '#eeb088', 0, 1.99, -.43).tube([[-.12, 1.88, -.4], [0, 1.82, -.42], [.12, 1.88, -.4]], .025, '#a8483a', 8, 5);
-  if (sp) k.torus(.5, .07, '#ff8a1f', 0, 1.68, 0, Math.PI / 2, 0, 0, 22).dome(.37, '#7a4a26', 0, 2.1, .06, 1.05); else if (cold) { k.dome(.47, '#2f8bff', 0, 2.1, .03, 1).torus(.45, .09, '#ffffff', 0, 2.13, .02, Math.PI / 2 - .06, 0, 0, 22).ball(.14, '#ffffff', 0, 2.62, .04); } else { k.dome(.47, '#7a4a2a', 0, 2.06, .04, 1).ball(.18, '#7a4a2a', .4, 1.95, .06, .5, 1.2, 1).ball(.18, '#7a4a2a', -.4, 1.95, .06, .5, 1.2, 1).soft(.94, .1, .5, .05, '#4a2f1d', 0, 2.3, -.14, -.2); for (const s of [1, -1]) k.cyl(.17, .17, .12, '#ffd12e', s * .2, 2.36, -.36, 16, -1.35).cyl(.125, .125, .13, '#8fdcff', s * .2, 2.355, -.375, 16, -1.35); }
+  head(k, sp ? { ...L, y: 'short' } : L, sp ? 'none' : cold && L.t === 'goggles' ? 'cold' : L.t); if (sp) k.torus(.5, .07, '#ff8a1f', 0, 1.68, 0, Math.PI / 2, 0, 0, 22);
   const arm = () => new Kit().bar([0, 0, 0], [0, -.52, 0], .13, J, 10, .12).ball(.14, sp ? '#ff8a1f' : cold ? '#ffffff' : SK, 0, -.6, 0), leg = () => new Kit().bar([0, 0, 0], [0, -.5, 0], .16, PA, 10, .15).soft(.3, .24, .48, .1, BO, 0, -.62, -.06);
   const root = new THREE.Group(), body = new THREE.Group(), g = new THREE.Group(), b = k.mesh(); b.castShadow = true; const aR = pivot(arm(), .42, 1.42, 0), aL = pivot(arm(), -.42, 1.42, 0), lR = pivot(leg(), .18, .74, 0), lL = pivot(leg(), -.18, .74, 0); body.add(b, aR, aL); root.add(body, lR, lL); root.scale.setScalar(2.35); g.add(root);
   if (sp) { const h = new THREE.Mesh(new THREE.SphereGeometry(.6, 24, 18), new THREE.MeshPhysicalMaterial({ color: '#dff4ff', transparent: true, opacity: .26, roughness: .03, clearcoat: 1, depthWrite: false })); h.position.y = 2.06; h.renderOrder = 4; body.add(h); }
