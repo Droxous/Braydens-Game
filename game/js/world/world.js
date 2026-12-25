@@ -40,6 +40,8 @@ export class World {
     const d = { x, z, w, l, h, y: y ?? this.ground(x, z), c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(w, l); for (let i = Math.floor((x - R) / 100); i <= (x + R) / 100; i++) for (let j = Math.floor((z - R) / 100); j <= (z + R) / 100; j++) { const k = i * 1000 + j; (this.decks.get(k) || this.decks.set(k, []).get(k)).push(d); } this.ramps.push(d);
     this.put(rampKit(w, l, h, col), x, z, { y: d.y, ry }); return d;
   }
+  // a flat or sloping piece of road above the ground. It can be moved or switched off later (y = -1e6)
+  deck(x, z, w, l, h, y, ry = 0) { const d = { x, z, w, l, h, y, c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(w, l); for (let i = Math.floor((x - R) / 100); i <= (x + R) / 100; i++) for (let j = Math.floor((z - R) / 100); j <= (z + R) / 100; j++) { const k = i * 1000 + j; (this.decks.get(k) || this.decks.set(k, []).get(k)).push(d); } return d; }
   // a trampoline. `to`: the place it throws you to
   pad(x, z, to) { const y = this.floor(x, z), m = this.put(new Kit().torus(4.6, .5, to ? '#ffd12e' : '#ff5648', 0, 1.5, 0, Math.PI / 2, 0, 0, 28).cyl(4.3, 4.3, .3, '#2f6bd8', 0, 1.3, 0, 28).cyl(1.6, 1.6, .34, '#ffffff', 0, 1.34, 0, 20).box(.5, 1.6, .5, '#4a5262', 4.4, 0, 0).box(.5, 1.6, .5, '#4a5262', -4.4, 0, 0).box(.5, 1.6, .5, '#4a5262', 0, 0, 4.4).box(.5, 1.6, .5, '#4a5262', 0, 0, -4.4), x, z, { y }); this.pads.push({ x, y, z, r: 4.6, to, m, sq: 0 }); }
   // drive in at the bottom, go all the way round

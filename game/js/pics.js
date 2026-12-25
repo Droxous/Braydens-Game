@@ -1,0 +1,32 @@
+// Little drawings for questions with pictures. Each one is drawn on a 100 x 100 square.
+const G = '#4ea23a', D = '#17191d';
+const P = {
+  hay: `<ellipse cx="50" cy="60" rx="38" ry="28" fill="#f0c94f"/><ellipse cx="50" cy="60" rx="38" ry="28" fill="none" stroke="#c98f1f" stroke-width="5"/><path d="M22 50h56M18 62h64M24 74h52" stroke="#c98f1f" stroke-width="4"/><path d="M36 33l-8-14M50 32V14M64 33l8-14" stroke="#f0c94f" stroke-width="6" stroke-linecap="round"/>`,
+  carrot: `<path d="M34 34q16-12 32 0L52 92q-2 5-4 0z" fill="#ff8a1f"/><path d="M41 52h13M44 66h9" stroke="#d9660f" stroke-width="4" stroke-linecap="round"/><path d="M50 32Q30 20 34 6q12 6 16 22Q50 10 58 4q6 12-4 26 12-14 20-10-4 12-24 12z" fill="${G}"/>`,
+  corn: `<ellipse cx="50" cy="46" rx="18" ry="38" fill="#ffd23c"/><g fill="#e8a81f"><circle cx="43" cy="26" r="4"/><circle cx="56" cy="26" r="4"/><circle cx="43" cy="40" r="4"/><circle cx="56" cy="40" r="4"/><circle cx="43" cy="54" r="4"/><circle cx="56" cy="54" r="4"/></g><path d="M50 96Q20 82 26 40q20 18 24 56Q80 82 74 40 54 58 50 96z" fill="${G}"/>`,
+  apple: `<path d="M50 32q-34-18-36 18 0 32 24 42 12 4 12 0 0 4 12 0 24-10 24-42Q84 14 50 32z" fill="#ff3b3b"/><path d="M50 34q-2-14 6-22" stroke="#7a4a26" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M56 20q14-14 28-4-10 16-28 4z" fill="${G}"/><ellipse cx="30" cy="46" rx="6" ry="10" fill="#fff" opacity=".55"/>`,
+  pumpkin: `<ellipse cx="50" cy="60" rx="42" ry="32" fill="#ff8a1f"/><ellipse cx="50" cy="60" rx="24" ry="32" fill="none" stroke="#d9660f" stroke-width="4"/><path d="M50 28v64" stroke="#d9660f" stroke-width="4"/><path d="M50 30q-4-14 6-20" stroke="#4d7a2a" stroke-width="9" fill="none" stroke-linecap="round"/>`,
+  berry: `<path d="M16 38q34-20 68 0-2 40-34 54Q18 78 16 38z" fill="#ff2f4a"/><path d="M50 32L24 22l12 14-10 8 24-6 24 6-10-8 12-14z" fill="${G}"/><g fill="#ffe27a"><circle cx="36" cy="54" r="3"/><circle cx="52" cy="52" r="3"/><circle cx="66" cy="56" r="3"/><circle cx="44" cy="68" r="3"/><circle cx="58" cy="70" r="3"/></g>`,
+  cabbage: `<circle cx="50" cy="54" r="38" fill="#7fc25a"/><circle cx="50" cy="56" r="26" fill="#b8e88a"/><path d="M50 84V40M50 62L34 48M50 62l16-14M50 74L30 64M50 74l20-10" stroke="#eaffd0" stroke-width="4" stroke-linecap="round"/>`,
+  pizza: `<path d="M12 24q38-22 76 0L50 94z" fill="#ffcf4a"/><path d="M8 26q42-26 84 0l-6 8Q50 14 14 34z" fill="#d9822b"/><g fill="#e8402a"><circle cx="38" cy="42" r="8"/><circle cx="62" cy="44" r="8"/><circle cx="50" cy="66" r="8"/></g>`,
+  cone: `<path d="M30 48h40L50 96z" fill="#e0a050"/><path d="M36 58l22 18M64 58L42 76" stroke="#b87a30" stroke-width="3"/><circle cx="38" cy="40" r="17" fill="#ff8ac0"/><circle cx="62" cy="40" r="17" fill="#fff3da"/><circle cx="50" cy="24" r="17" fill="#8fd4ff"/>`,
+  sock: `<path d="M34 8h30v44q22 12 22 26 0 14-18 14-34 0-34-24z" fill="#2f8bff"/><path d="M34 18h30M34 32h30" stroke="#ffd12e" stroke-width="7"/>`,
+  milk: `<path d="M34 22h32v12l8 14v46H26V48l8-14z" fill="#fff" stroke="#8fb4d8" stroke-width="4"/><path d="M28 60h44v22H28z" fill="#2f8bff"/><path d="M34 12h32v12H34z" fill="#ff4d4d"/>`,
+  egg: `<ellipse cx="50" cy="54" rx="30" ry="38" fill="#fff3e0" stroke="#d9b48a" stroke-width="4"/><ellipse cx="40" cy="40" rx="7" ry="10" fill="#fff"/>`,
+  wool: `<circle cx="50" cy="52" r="36" fill="#ff8ac0"/><path d="M20 40q30-26 60 4M16 54q34-28 68 4M22 70q30-22 58 0M34 20q-20 30 6 66M66 20q20 30-6 66" stroke="#e0508f" stroke-width="4" fill="none"/><path d="M82 72q14 8 4 20" stroke="#ff8ac0" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  bread: `<path d="M14 46q-8-26 22-28h28q30 2 22 28v40H14z" fill="#d98f3a"/><path d="M22 48q-4-20 16-22h24q20 2 16 22v30H22z" fill="#ffe0a3"/>`,
+  shoe: `<path d="M10 40h28q10 22 40 26 14 2 12 18H10z" fill="#ff4d4d"/><path d="M8 82h84v9H8z" fill="#fff" stroke="#c9ced6" stroke-width="3"/><path d="M38 48l14-6M44 58l14-6" stroke="#fff" stroke-width="4"/>`,
+  rocket: `<path d="M50 4q24 24 20 60H30Q26 28 50 4z" fill="#fff" stroke="#c9ced6" stroke-width="3"/><circle cx="50" cy="38" r="10" fill="#2f8bff"/><path d="M30 50L14 76l18-8zM70 50l16 26-18-8z" fill="#ff4d4d"/><path d="M38 68h24L50 96z" fill="#ffb31a"/>`,
+  bus: `<rect x="8" y="24" width="84" height="52" rx="12" fill="#ffc61a"/><path d="M18 34h18v18H18zM42 34h18v18H42zM66 34h16v18H66z" fill="#8fd4ff"/><circle cx="28" cy="78" r="11" fill="${D}"/><circle cx="72" cy="78" r="11" fill="${D}"/>`,
+  crane: `<path d="M20 90h34V72H20z" fill="#5b6472"/><path d="M30 72V14h10v58zM30 14h58v8H30z" fill="#ffb31a"/><path d="M80 22v30" stroke="${D}" stroke-width="3"/><path d="M70 52h20v16H70z" fill="#ff4d4d"/>`,
+  fish: `<path d="M12 50q30-34 62 0-32 34-62 0z" fill="#ff8a1f"/><path d="M70 50l22-18v36z" fill="#ff8a1f"/><circle cx="30" cy="46" r="5" fill="${D}"/><path d="M46 34q10 16 0 32" stroke="#fff" stroke-width="5" fill="none"/>`,
+  hen: `<ellipse cx="54" cy="62" rx="32" ry="26" fill="#fff" stroke="#c9ced6" stroke-width="3"/><circle cx="30" cy="34" r="16" fill="#fff" stroke="#c9ced6" stroke-width="3"/><path d="M22 20q4-14 8-4 6-10 8 2 8-4 4 8z" fill="#ff3b3b"/><path d="M16 34L2 40l14 4z" fill="#ffb31a"/><circle cx="26" cy="32" r="3" fill="#17191d"/><path d="M44 86v10M62 86v10" stroke="#ffb31a" stroke-width="5"/><path d="M46 58q14 18 28 0" stroke="#c9ced6" stroke-width="4" fill="none"/>`,
+  horse: `<path d="M34 96q-6-34 8-52L30 34l8-20 8 6 6-12 8 14q22 16 22 44L74 96z" fill="#a8683a"/><path d="M46 20l6-12 8 14q22 16 22 44l-4 14Q76 40 50 26z" fill="#3b2314"/><path d="M42 44L22 62q-8-10-2-18l14-14z" fill="#a8683a"/><circle cx="42" cy="36" r="4" fill="#17191d"/>`,
+  bone: `<path d="M26 40a13 13 0 1 0-12 18 13 13 0 1 0 18 12l38-26a13 13 0 1 0 14-18A13 13 0 1 0 64 14z" fill="#fff" stroke="#c9b79a" stroke-width="4" transform="translate(2 14)"/>`
+};
+export const pic = (k, s = 1) => `<svg class="pix" viewBox="0 0 100 100" style="--s:${s}">${P[k] || ''}</svg>`;
+export const addPics = o => Object.assign(P, o);
+// n small ones in a neat group, for counting
+export const many = (k, n) => `<b class="pixn">${Array(n).fill(pic(k, .46)).join('')}</b>`;
+// a simple bridge in one colour, or in all of them
+export const arches = cs => `<svg class="pix wide" viewBox="0 0 160 100" style="--s:1"><path d="M0 74h160v10H0z" fill="#8b95a3"/><path d="M0 84h160v16H0z" fill="#5ab8ee"/>${cs.map((c, i) => `<path d="M${i * 40 + 3} 74q17-60 34 0" fill="none" stroke="${c}" stroke-width="7"/>`).join('')}</svg>`;

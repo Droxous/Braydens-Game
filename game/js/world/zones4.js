@@ -58,7 +58,8 @@ const bball = r => { const k = new Kit().ball(r, '#ff8a2e', 0, 0, 0, 1, 1, 1, 26
 const racket = () => { const k = new Kit().torus(34, 3, '#ff3b6b', 0, 118, 0, 0, 0, 0, 40).cyl(3.4, 3.4, 40, '#ffffff', 0, 44, 0, 12).cyl(4.4, 4.6, 46, '#2b2e36', 0, 0, 0, 12).bar([0, 78, 0], [18, 90, 0], 2.4, '#ff3b6b', 8).bar([0, 78, 0], [-18, 90, 0], 2.4, '#ff3b6b', 8); for (let i = -5; i <= 5; i++) { const h = Math.sqrt(34 * 34 - (i * 6) ** 2); k.bar([i * 6, 118 - h, 0], [i * 6, 118 + h, 0], .4, '#ffffff', 4).bar([-h, 118 + i * 6, 0], [h, 118 + i * 6, 0], .4, '#ffffff', 4); } return k.ball(9, '#d8f04a', 26, 106, -14, 1, 1, 1, 16); };
 const podium = () => { const k = new Kit(); for (const [x, h, c, n] of [[0, 34, '#ffd23c', 1], [-34, 24, '#cfd6dd', 2], [34, 17, '#d98a4a', 3]]) k.soft(33, h, 30, 2, c, x, h / 2, 0).box(18, 12, .8, '#ffffff', x, h / 2 - 5, -15.4); return k; };
 
-export const fresh = ({ herd, sailing, balloons, birds, traffic, town, spinner }) => [
+import { valley } from './zones5.js';
+export const fresh = ({ herd, sailing, balloons, birds, traffic, town, spinner }) => [valley({ herd, sailing, balloons, birds, traffic, town, spinner }),
 {
   id: 'sport', name: 'Big Game Park', place: 'Argentina', lat: -36, lon: -63, time: 'day', tint: '#1fa85a', music: 'major', cars: ['super', 'monster', 'buggy', 'icecream', 'wrecker'],
   fact: 'Soccer is the most loved sport in the whole world!', water: { deep: '#1a7ac0', shallow: '#5fd6e0' }, airport: { x: 0, z: 4300, ry: Math.PI / 2, h: 26, color: '#1fa85a', park: ['a320', 'biplane', 'f16', 'redbaron'] }, sites: [{ x: ST.x, z: ST.z, hx: 330, hz: 370, h: 30, blend: 240 }, { x: SM.x, z: SM.z, r: 400, h: 28, blend: 240 }, { x: BO.x, z: BO.z, hx: 120, hz: 230, h: 28, blend: 160 }, { x: DO.x, z: DO.z, r: 270, h: 34, blend: 240 }, { x: 0, z: 1900, r: 1, h: 26, blend: 900, trees: true }],
