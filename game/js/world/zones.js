@@ -7,6 +7,9 @@ import { save } from '../save.js';
 import { more } from './zones2.js';
 import { far } from './zones3.js';
 import { fresh } from './zones4.js';
+import { candy } from './zones6.js';
+import { jungle } from './zones7.js';
+import { ghost } from './zones8.js';
 import { railway } from './rails.js';
 
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -21,6 +24,8 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3
 /* ---------- moving things ---------- */
 // what the photo album knows about them: name, half their size, one fact
 const AN = {
+  croc: ['Crocodile', 26, 'A crocodile cannot stick out its tongue!'], capy: ['Capybara', 9, 'Capybaras are the biggest guinea pigs in the world. Everybody likes them!'], jaguar: ['Jaguar', 10, 'Jaguars love to swim. Most other cats do not!'],
+  gummy: ['Gummy Bear', 8, 'Gummy bears were invented in Germany more than 100 years ago.'], marsh: ['Marshmallow Sheep', 8, 'The first marshmallows were made from a real plant: the marsh mallow!'],
   elephant: ['Elephant', 11, 'An elephant can pick up a tiny peanut with its trunk.'], giraffe: ['Giraffe', 15, 'A giraffe is as tall as a house, and its tongue is blue!'], zebra: ['Zebra', 9, 'No two zebras have the same stripes.'], lion: ['Lion', 8, 'You can hear a lion roar from five miles away.'], camel: ['Camel', 11, 'Camels store fat in their humps, like a lunch box.'], kangaroo: ['Kangaroo', 9, 'Baby kangaroos ride in a pocket on their mom.'], polarbear: ['Polar Bear', 9, 'Under all that white fur, a polar bear has black skin.'], penguin: ['Penguin', 6, 'Penguins cannot fly, but they are super fast swimmers.'], cow: ['Cow', 8, 'Cows have best friends, just like you.'], bronto: ['Long Neck Dinosaur', 32, 'It weighed as much as ten elephants and ate only plants.'], trike: ['Triceratops', 14, 'Triceratops means: a face with three horns.'], trex: ['T. Rex', 30, 'A T. rex tooth was as long as a banana.'],
   whale: ['Whale', 26, 'A blue whale’s heart is as big as a small car.'], gull: ['Seagull', 20, 'Seagulls stamp their feet to trick worms out of the ground.'], eagle: ['Eagle', 20, 'An eagle can see a rabbit from two miles away.'], flamingo: ['Flamingo', 20, 'Flamingos are pink because of the shrimps they eat.'], parrot: ['Red Parrot', 20, 'Some parrots can learn more than a hundred words.'], parrot2: ['Yellow Parrot', 20, 'Parrots taste their food with the top of their beak.']
 };
@@ -291,6 +296,6 @@ Z({
 
 // river carving runs after everything else so rivers always cut cleanly
 ZONES.splice(ZONES.length - 1, 0, far.reef, far.cape, far.orbit); ZONES.push(far.mars, far.saturn);
-const HELP = { herd, sailing, balloons, birds, traffic, town, spinner, railway, land, isle, lamp }; ZONES.splice(1, 0, ...more(HELP)); ZONES.splice(3, 0, ...fresh(HELP));
+const HELP = { herd, sailing, balloons, birds, traffic, town, spinner, railway, land, isle, lamp }; ZONES.splice(1, 0, ...more(HELP)); ZONES.splice(3, 0, ...fresh(HELP), candy(HELP), jungle(HELP), ghost(HELP));
 for (const z of ZONES) if (z.carve) { const h = z.height; z.height = (x, y) => z.carve(x, y, h(x, y)); }
 export const zoneById = id => ZONES.find(z => z.id === id) || ZONES[0];

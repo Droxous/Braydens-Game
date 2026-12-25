@@ -1,5 +1,6 @@
 // Cars and boats. Point the stick where you want to go. No crashes: walls are soft, cars float, boats roll on land.
 import { THREE, clamp, lerp, damp, wrapAngle, smooth, TAU } from './util.js';
+import { sfx } from './audio.js';
 export const EDGE = 6450;
 export class Drive {
   constructor() { this.pos = new THREE.Vector3(); this.fwd = new THREE.Vector3(0, 0, -1); this.vel = new THREE.Vector3(); this.ev = () => { }; this.t = 0; this.reset(); }
@@ -39,6 +40,7 @@ export class Drive {
     const tr = D.turn * (this.agile || 1) * clamp(sp / 13) * lerp(1, .6, clamp((sp - D.spd * .7) / D.spd)) * (this.air ? help ? .85 : .35 : 1); this.steer = damp(this.steer, tx, 9, dt); this.turnV = damp(this.turnV, tx * tr, boat ? 3.4 : 7, dt); const dh = this.turnV * dt * (this.v < 0 ? -1 : 1); this.h = wrapAngle(this.h - dh); this.slip = clamp((this.slip + dh) * Math.exp(-(boat || wet ? 2.7 : (turbo ? 5 : 9) * (this.grip ?? 1)) * dt), -.7, .7);
     const mh = this.h + this.slip, vx = -Math.sin(mh) * this.v, vz = -Math.cos(mh) * this.v, pz = S.z, px = S.x; S.x += vx * dt; S.z += vz * dt;
     // up and down: ride the ground, fly off ramps
+    if (w.jelly && !this.boat) for (const o of w.jelly) if (!(this.jt > this.t) && Math.hypot(o.x - S.x, o.z - S.z) < o.r + 3 && S.y < o.y + o.h + 6) { this.jt = this.t + .5; this.air = true; this.airT = 0; this.vy = 25 + o.r * .3; S.y += .5; o.v = -5.5; sfx.boing(); }
     const g = this.rest(w), G = this.low ? 13 : 40; if (!this.air) { const need = (g.y - S.y) / dt; if (this.vy - G * dt > need + (this.low ? 5 : 9) && sp > 16) { this.air = true; this.airT = 0; this.vy = Math.min(this.vy, this.low ? 22 : 40); } else { S.y = g.y; this.vy = damp(this.vy, clamp(need, -60, 60), 16, dt); } }
     if (this.air) { this.airT += dt; this.vy -= G * dt; S.y += this.vy * dt; if (S.y <= g.y) { const hit = -this.vy; S.y = g.y; this.air = false; this.vy = 0; this.sqv = -clamp(hit * .12, 0, 5); this.ev('land', this.airT, hit); } }
     this.sqv += (-this.sq * 190 - this.sqv * 13) * dt; this.sq = clamp(this.sq + this.sqv * dt, -.22, .22);

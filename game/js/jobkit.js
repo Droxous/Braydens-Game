@@ -51,6 +51,7 @@ const F = {
   crate: i => { const c = ['#c98d50', '#d9a066', '#b87a40'][i % 3], k = new Kit().soft(1.3, 1.3, 1.3, .05, c, 0, .66, 0); for (const s of [.62, -.62]) for (const y of [.12, 1.2]) k.cbox(1.36, .16, .14, '#9a6230', 0, y, s).cbox(.14, .16, 1.36, '#9a6230', s, y, 0); k.cbox(.7, .5, .02, FUN[i % 7], 0, .68, -.66); return { k, h: 1.4 }; },
   rock: i => ({ k: new Kit().rock(.8, ['#8d8578', '#c9c0b0'], 0, .55, 0, 1.1, .85, 1, i).rock(.45, ['#7d7468', '#b0a798'], .75, .28, .3, 1, .8, 1, i + 2).rock(.35, ['#9d9588', '#cfc6b6'], -.75, .22, -.2, 1, .8, 1, i + 4), h: 1.4 }), star: () => ({ k: new Kit().ball(.6, '#ffe27a', 0, .8, 0), h: 1.6 })
 };
+export { F as FOLK, human };
 let mats = null; const plain = () => mats || (mats = kitMat());
 export function folk(kind, i = 0, S = 3.4) {
   const o = (F[kind] || F.kid)(i), g = new THREE.Group(), s = S * (o.s || 1), q = new THREE.Group(); g.add(q); q.scale.setScalar(s); q.add(o.k.mesh(plain())); g.arms = []; if (o.arm) { const geo = o.arm.geometry(); for (const [x, y, z] of o.arms) { const m = new THREE.Mesh(geo, plain()); m.castShadow = true; m.position.set(x, y, z); m.sd = Math.sign(x); m.rotation.z = -m.sd * .5; q.add(m); g.arms.push(m); } } g.body = q; g.tall = o.h * S; g.float = !!o.float; g.ph = i * 1.7; return g;
