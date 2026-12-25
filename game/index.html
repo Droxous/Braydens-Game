@@ -54,12 +54,18 @@
     <button class="btn round arrow l" id="b-prev" aria-label="Previous"><i data-i="back"></i></button>
     <button class="btn round arrow r" id="b-next" aria-label="Next"><i data-i="next"></i></button>
     <div id="hbot">
-      <button class="btn grape" id="b-paint"><i data-i="brush"></i><span>Paint shop</span></button>
+      <div class="hbtn"><button class="btn sun" id="b-make" hidden><i data-i="wrench"></i><span>Change parts</span></button><button class="btn grape" id="b-paint"><i data-i="brush"></i><span>Paint shop</span></button></div>
       <div id="cats"></div>
       <div class="hrow">
         <div id="plist"></div>
         <button class="btn big coral" id="b-fly"><span>Fly!</span></button>
       </div>
+    </div>
+    <div class="card" id="mcard"><div id="mslots"></div><h2 id="mname"></h2><div id="mstat"></div></div>
+    <div id="mgo"><button class="btn sky" id="m-paint"><i data-i="brush"></i><span>Paint</span></button><button class="btn coral" id="m-go"><span>Fly!</span></button></div>
+    <div id="maker">
+      <div class="sbar"><button class="btn grape" id="m-dice" aria-label="Surprise me"><i data-i="dice"></i><span>Surprise!</span></button><div id="mtabs"></div></div>
+      <div id="mrows"></div>
     </div>
     <div id="shop">
       <div class="sbar">
@@ -223,6 +229,13 @@
         <button class="tile" data-tg="buddies"><i data-i="buddies"></i><span>Buddies</span></button>
         <button class="tile" data-tg="smoke"><i data-i="smoke"></i><span>Smoke</span></button>
       </div>
+    </div>
+  </section>
+
+  <section class="modal" id="bmenu">
+    <div class="sheet">
+      <div class="mh"><h1>What do you want to build?</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
+      <div class="bm"><button class="tile sun" id="bm-plane"><span class="pth mkp"></span><span>A plane</span></button><button class="tile mint" id="bm-track"><span class="pth bld"></span><span>A race track</span></button></div>
     </div>
   </section>
 

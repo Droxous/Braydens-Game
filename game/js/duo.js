@@ -9,7 +9,7 @@ import { save, store } from './save.js';
 import { sfx, say } from './audio.js';
 import { two, twoPlug } from './input.js';
 import { starKit, starMat, ringGeo, ringMat, finishSign, fmt } from './missions.js';
-import { $, isOpen, thumbPos, ACT } from './ui.js';
+import { $, isOpen, thumbCss, ACT } from './ui.js';
 
 const $$ = s => [...document.querySelectorAll(s)], V = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S1 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 export const TEAM = [['Blue', '#2a8cff'], ['Red', '#ff4a3d']];
@@ -37,7 +37,7 @@ export class Duo {
   show() {
     const c = this.cfg, k = c.k, L = this.list(k); c.v[k] = [0, 1].map(i => L.some(p => p.id === c.v[k]?.[i]) ? c.v[k][i] : FIRST[k].find(id => L.some(p => p.id === id)) || L[i].id); if (!this.places().includes(c.z)) c.z = 'toys'; save.duo = { ...c, x: two.swap }; store();
     $$('#k2 button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); $$('#g2 button').forEach(b => b.classList.toggle('on', b.dataset.g === c.g)); const z = ZONES.find(q => q.id === c.z); $('#z2 em').style.cssText = z ? `background-image:url(img/zone-${z.id}.webp);background-color:${z.tint}` : 'background-image:url(img/build.webp)'; $('#z2 b').textContent = z ? z.name : 'My track';
-    $$('#vs .pl').forEach((e, i) => { const d = planeById(c.v[k][i]); e.querySelector('.pth').style.backgroundPosition = thumbPos(d.id); e.querySelector('.nm').textContent = d.name; e.querySelector('.ck').innerHTML = this.help(i, d); });
+    $$('#vs .pl').forEach((e, i) => { const d = planeById(c.v[k][i]); e.querySelector('.pth').style.cssText = thumbCss(d.id, this.on.pics); e.querySelector('.nm').textContent = d.name; e.querySelector('.ck').innerHTML = this.help(i, d); });
   }
   // which keys or buttons this player has
   help(i, d) { const w = two.who[i], a = (ACT[d.act] || ACT.gift)[1], row = L => L.map(([q, t]) => `<span>${q.split(' ').map(x => `<kbd>${x}</kbd>`).join('')}${t}</span>`).join(''); if (w.pad >= 0) return `<em><i>${icon('pad')}</i>Controller${two.who[1 - i].pad >= 0 ? ' ' + (w.pad + 1) : ''}</em>` + row([['A', 'Turbo'], ['X', 'Trick'], ['B', a]]); return row(w.keys.length === 2 ? [['◀ ▲ ▼ ▶', 'Drive'], ['Space', 'Turbo'], ['R', 'Trick'], ['F', a]] : i === 0 !== two.swap ? [['W A S D', 'Drive'], ['Space', 'Turbo'], ['E', 'Trick'], ['Q', a]] : [['◀ ▲ ▼ ▶', 'Drive'], ['Enter', 'Turbo'], ['.', 'Trick'], ['/', a]]).replace('Drive', { air: 'Fly', car: 'Drive', boat: 'Sail' }[kindOf(d)]); }

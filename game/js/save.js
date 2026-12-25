@@ -4,7 +4,7 @@ const KEY = 'sky-adventure-1';
 const base = { name: 'Captain', stars: 0, found: {}, zones: {}, plane: 'b747', last: { air: 'b747', car: 'super', boat: 'speed' }, seen: {}, paint: {}, done: {}, jobs: {}, tracks: { n: 0, s: [] }, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {}, reset: 0, adv: {}, days: {}, bday: '', party: 'auto', mine: [], photos: {} };
 const fresh = () => JSON.parse(JSON.stringify(base));
 let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
-export const save = { ...fresh(), ...d }; save.last = { ...base.last, ...save.last }; if (!Array.isArray(save.tracks?.s)) save.tracks = { n: 0, s: [] };
+export const save = { ...fresh(), ...d }; save.last = { ...base.last, ...save.last }; if (!Array.isArray(save.mine)) save.mine = []; if (!Array.isArray(save.tracks?.s)) save.tracks = { n: 0, s: [] };
 
 // how the co-pilot talks to the player: "Captain Sam", or just "Captain"
 export const captain = () => save.name === base.name ? base.name : `${base.name} ${save.name}`;
@@ -26,6 +26,7 @@ export function mergeSave(o) {
   for (const [k, v] of Object.entries(obj(o.photos))) save.photos[k] = Math.max(num(save.photos[k]), num(v)); for (const [k, v] of Object.entries(obj(o.adv))) save.adv[k] = Math.max(num(save.adv[k]), num(v)); for (const [k, v] of Object.entries(obj(o.days))) if (/^\d{4}-\d\d-\d\d$/.test(k) && !save.days[k]) save.days[k] = v; if (!save.bday && /^\d\d-\d\d$/.test(o.bday)) save.bday = o.bday;
   save.paint = { ...obj(o.paint), ...save.paint }; for (const [k, v] of Object.entries(obj(o.jobs))) save.jobs[k] = Math.max(num(save.jobs[k]), num(v));
   const T = obj(o.tracks).s; if (Array.isArray(T)) for (let i = 0; i < 3; i++) if (typeof T[i]?.c === 'string' && num(T[i].t) > num(save.tracks.s[i]?.t)) save.tracks.s[i] = { c: T[i].c.slice(0, 400), t: num(T[i].t), b: num(T[i].b) }; // the newest drawing wins
+  if (Array.isArray(o.mine)) for (let i = 0; i < 3; i++) if (num(o.mine[i]?.t0) > num(save.mine[i]?.t0)) { while (save.mine.length <= i) save.mine.push(null); save.mine[i] = JSON.parse(JSON.stringify(o.mine[i])); }
   if (typeof o.name === 'string' && o.name && save.name === base.name) save.name = o.name.slice(0, 14);
   return JSON.stringify(save) !== was;
 }
