@@ -102,7 +102,7 @@ export class Duo {
     this.C.forEach((c, i) => {
       if (this.over) return; const f = c.flight; let r = this.rings[c.ri], hit = false;
       if (this.air) { c.ps = Math.max(c.ps, this.D[c.ri] - r.p.distanceTo(f.pos)); for (const k of [c.ri + 1, c.ri]) { const q = this.rings[k]; if (!q) continue; const d = V.copy(f.pos).sub(q.p), s = d.dot(q.n), l = Math.sqrt(Math.max(0, d.lengthSq() - s * s)), rad = c.player.size * .45 + 40, was = c.sd[k]; c.sd[k] = s; if (l < q.R + rad * .8 && was && Math.sign(s) !== Math.sign(was) && Math.abs(s) < 70 || d.length() < q.R * 1.3) { hit = true; r = q; c.ri = k; break; } } } // flying past one ring is fine: the next one counts too
-      else { const n = f.along || this.R.near(f.pos.x, f.pos.z); let d = n.s - c.lastS; if (!this.R.open) d -= Math.round(d / this.R.len) * this.R.len; c.lastS = n.s; c.ps = Math.min(c.ps + d, r.s - 12); hit = Math.hypot(r.p.x - f.pos.x, r.p.z - f.pos.z) < 46; }
+      else { const n = f.along || this.R.near(f.pos.x, f.pos.z); let d = n.s - c.lastS; if (!this.R.open) d -= Math.round(d / this.R.len) * this.R.len; c.lastS = n.s; c.ps = Math.min(c.ps + d, r.s + 10); hit = Math.hypot(r.p.x - f.pos.x, r.p.z - f.pos.z) < 46 || c.ps > r.s + 6 && n.d < 75; }
       if (!hit) return; c.ps = this.air ? this.D[c.ri] : r.s; c.ri++; sfx.ring(c.ri); this.on.fx.confetti(r.p, 34, 34); if (this.air) { f.v *= 1.1; c.zoom = 1; } if (c.ri >= this.rings.length) return this.win(i);
       if (this.per && c.ri % this.per === 0) { const k = c.ri / this.per + 1, L = this.R.laps; this.tell(i, k === L ? 'Last lap!' : `Lap ${k}`, '', 1300); if (k === L && !this.said) { this.said = 1; say('Last lap!', true); } }
     });
