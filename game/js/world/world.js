@@ -24,10 +24,10 @@ else diffuseColor.rgb=mix(diffuseColor.rgb*.82,vec3(.9,.94,1.),uWhite);`)
 }
 
 export class World {
-  constructor(scene, sky, zone, q) { this.scene = scene; this.sky = sky; this.zone = zone; this.q = q; this.g = new THREE.Group(); this.anims = []; this.spots = []; this.cells = new Map(); this.bl = []; this.sectors = []; this.r = rng(zone.seed || 5); this.t = 0; this.dyn = []; this.nightLights = []; this.decks = new Map(); this.loops = []; this.ramps = []; }
+  constructor(scene, sky, zone, q) { this.scene = scene; this.sky = sky; this.zone = zone; this.q = q; this.g = new THREE.Group(); this.anims = []; this.spots = []; this.cells = new Map(); this.bl = []; this.sectors = []; this.r = rng(zone.seed || 5); this.t = 0; this.dyn = []; this.nightLights = []; this.decks = new Map(); this.loops = []; this.ramps = []; this.life = []; }
   async build(progress) {
     const z = this.zone; this.scene.add(this.g); z.flats = [...(z.flat0 || [])]; const A = z.airport; if (A) z.flats.push({ x: A.x, z: A.z, hx: 235, hz: 1080, ry: A.ry, h: A.h, blend: A.blend || 380 }); for (const f of z.sites || []) z.flats.push(f);
-    this.terrain = new Terrain(z, this.q, this.sky); await this.terrain.generate(progress); this.g.add(this.terrain.g);
+    this.terrain = new Terrain(z, z.void ? { ...this.q, grid: 64 } : this.q, this.sky); await this.terrain.generate(progress); this.g.add(this.terrain.g); if (z.void) this.terrain.g.visible = false;
     if (A) this.airport = makeAirport(this, A); z.build(this); roadside(this); this.finishBuildings(); progress(1);
   }
   h(x, z) { return this.terrain.heightAt(x, z); }
@@ -47,6 +47,9 @@ export class World {
   put(k, x, z, { y, ry = 0, s = 1, sink = 0, cast = true } = {}) { const m = k instanceof Kit ? k.mesh() : k; m.position.set(x, (y ?? this.ground(x, z)) - sink, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = cast; m.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh) o.castShadow = cast; }); this.g.add(m); return m; }
   many(k, list, opt = {}) { const geo = k instanceof Kit ? k.geometry() : k, m = new THREE.InstancedMesh(geo, opt.mat || kitMat(), list.length); list.forEach((a, i) => m.setMatrixAt(i, _m.compose(_p.set(a[0], a[1] ?? this.ground(a[0], a[2]), a[2]), _q.setFromAxisAngle(UP, a[3] || 0), _s.setScalar(a[4] || 1)))); m.castShadow = opt.cast !== false; m.receiveShadow = true; m.computeBoundingSphere(); this.g.add(m); return m; }
   anim(fn) { this.anims.push(fn); }
+  // something to take a picture of: `p` is where it is right now, `r` how big it is
+  animal(name, p, r, fact, up = 0) { this.life.push({ name, p: typeof p === 'function' ? p : () => p, r, fact, up }); }
+  photo(name, p, r, fact) { this.life.push({ name, p, r, fact, up: 0, big: true }); }
   spot(name, x, z, y, r, fact, ico) { this.spots.push({ name, x, z, y: y + this.ground(x, z), r, fact, ico, id: this.zone.id + ':' + name }); }
   solid(x, z, hx, hz, top, { y0, ry = 0, bot = -50, into = this.cells } = {}) { const g = y0 ?? this.ground(x, z), b = { x, z, hx, hz, y0: g + bot, y1: g + top, c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(hx, hz); for (let i = Math.floor((x - R) / 200); i <= (x + R) / 200; i++) for (let j = Math.floor((z - R) / 200); j <= (z + R) / 200; j++) { const k = i * 1000 + j; (into.get(k) || into.set(k, []).get(k)).push(b); } return b; }
   hit(p, r) { const k = Math.floor(p.x / 200) * 1000 + Math.floor(p.z / 200); return this.hitIn(this.cells.get(k), p, r) || (this.track ? this.hitIn(this.track.boxes.get(k), p, r) : null); }

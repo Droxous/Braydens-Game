@@ -1,0 +1,36 @@
+// The adventures: which parts there are, where they happen, and the screen to pick one.
+import { save, store } from './save.js';
+import { sfx, say } from './audio.js';
+import { icon } from './icons.js';
+import { zoneById } from './world/zones.js';
+import { Quest } from './quest.js';
+import { SPACE } from './space.js';
+import { SEA } from './sea.js';
+const $ = s => document.querySelector(s);
+export const ADV = [
+  { id: 'space', name: 'Space trip', say: 'Blast off to Mars and Saturn!', col: '#5b34c4', parts: SPACE },
+  { id: 'sea', name: 'Under the sea', say: 'Whales, sharks and sunken treasure!', col: '#0f8fc4', parts: SEA }
+];
+export const partKey = (a, p) => `${a.id}:${p.id}`;
+export const partOf = key => { for (const a of ADV) { const i = a.parts.findIndex(p => partKey(a, p) === key); if (i >= 0) return [a, i]; } return null; };
+export const advDone = a => a.parts.filter(p => save.adv[partKey(a, p)]).length;
+const nextIn = a => { const i = a.parts.findIndex(p => !save.adv[partKey(a, p)]); return i < 0 ? 0 : i; };
+// start one part. Afterwards the yellow button leads to the next one
+export function playPart(c, a, i, opt = {}) {
+  const P = a.parts[i]; save.last.adv = a.id; store(); if (P.open) return P.open(c, a, i);
+  return c.start(P.zone, { ride: P.ride, play: ms => { const d = P.make(ms), was = d.after; d.after = (q, n) => { won(c, a, i, n); was?.(q, n); opt.after?.(q, n); }; return new Quest(ms, d); } });
+}
+export function won(c, a, i, n) { const k = partKey(a, a.parts[i]), ms = c.missions; save.adv[k] = Math.max(save.adv[k] || 0, n); store(); const p = a.parts[i + 1]; if (p) ms.nextPart = { id: 'next' + partKey(a, p), t: `Next: ${p.name}`, ico: 'next', go: () => playPart(c, a, i + 1) }; else ms.nextPart = null; }
+
+export class Adventures {
+  constructor(on) { this.on = on; $('#alist').addEventListener('click', e => { const b = e.target.closest('.ac'); if (!b || $('#alist').dataset.drag) return; sfx.tap(); this.pick(b.dataset.v); }); $('#apath').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); this.part(+b.dataset.i); }); }
+  show() { $('#alist').innerHTML = ADV.map(a => { const n = advDone(a), all = a.parts.length; return `<button class="ac" data-v="${a.id}"><em style="background-image:url(img/adv-${a.id}.webp);background-color:${a.col}"></em>${n ? `<span class="ct${n === all ? ' full' : ''}">${n} / ${all}</span>` : ''}${a.name}</button>`; }).join(''); this.pick(ADV.some(a => a.id === save.last.adv) ? save.last.adv : ADV[0].id, true); }
+  pick(id, quiet) {
+    const a = this.a = ADV.find(a => a.id === id); document.querySelectorAll('.ac').forEach(b => { const q = b.dataset.v === id; b.classList.toggle('on', q); if (q) { const l = $('#alist'); l.scrollLeft = b.offsetLeft - l.offsetLeft - l.clientWidth / 2 + b.offsetWidth / 2; } });
+    $('#apath').innerHTML = a.parts.map((p, i) => { const s = save.adv[partKey(a, p)] || 0; return `<button data-i="${i}" class="${s ? 'dn' : ''}" aria-label="${p.name}"><b>${i + 1}</b><span class="ts">${[1, 2, 3].map(k => `<i class="${k <= s ? 'y' : ''}">${icon('star')}</i>`).join('')}</span></button>`; }).join('<u></u>'); this.part(nextIn(a), true); if (!quiet) say(`${a.name}! ${a.say}`, true);
+  }
+  part(i, quiet) { this.i = i; const p = this.a.parts[i]; document.querySelectorAll('#apath button').forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) b.scrollIntoView({ block: 'nearest', inline: 'center' }); }); $('#a-name').textContent = this.a.parts.length > 1 ? p.name : this.a.name; $('#a-say').textContent = this.a.parts.length > 1 ? zoneById(p.zone)?.name || p.place || '' : this.a.say; this.on.zone(zoneById(p.zone) || zoneById('islands')); if (!quiet) say(p.name, true); }
+  step(d) { const L = ADV, i = L.indexOf(this.a); this.pick(L[(i + d + L.length) % L.length].id); }
+  stepPart(d) { const n = this.a.parts.length; this.part((this.i + d + n) % n); }
+  go() { this.on.play(this.a, this.i); }
+}

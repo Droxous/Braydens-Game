@@ -28,6 +28,7 @@
       <button class="mode coral" data-k="car"><span class="pth"></span><b>Drive</b></button>
       <button class="mode mint" data-k="boat"><span class="pth"></span><b>Sail</b></button>
       <button class="mode grape" data-k="build"><span class="pth bld"></span><b>Build</b></button>
+      <button class="mode sun" data-k="adv"><span class="pth adv"></span><b>Quests</b></button>
     </div>
     <div class="row">
       <button class="btn sun" id="b-cont" hidden><i data-i="play"></i><span>Keep playing</span></button>
@@ -79,6 +80,19 @@
     </header>
     <div id="mbot"><div id="zlist"></div>
       <div class="hrow end"><div id="zinfo"><h2 id="z-name"></h2><p id="z-place"></p></div><button class="btn big coral" id="b-go"><span>Go!</span></button></div>
+    </div>
+  </section>
+
+  <section class="scr" id="quests">
+    <header>
+      <button class="btn round white" id="b-a-back" aria-label="Main menu"><i data-i="home"></i></button>
+      <h1>Pick a quest</h1>
+      <div class="stars"><i data-i="star"></i><b class="starN">0</b></div>
+    </header>
+    <div id="abot">
+      <div class="hrow end"><div id="ainfo"><h2 id="a-name"></h2><p id="a-say"></p></div><button class="btn big coral" id="b-a-go"><span>Go!</span></button></div>
+      <div id="apath"></div>
+      <div id="alist"></div>
     </div>
   </section>
 
@@ -141,6 +155,7 @@
       <div class="stars"><i data-i="star"></i><b class="starN">0</b></div>
     </div>
     <div id="hmid"><div id="mission"><i></i><span></span><b></b></div><button class="btn small sun" id="b-job" data-a="job"><i data-i="heart"></i><span></span><kbd>J</kbd></button><div class="mine"><button class="btn small sun" id="b-race" data-a="race"><i data-i="flag"></i><span>Race!</span></button><button class="btn small white" id="b-edit" data-a="build"><i data-i="blocks"></i><span>Build</span></button></div><div id="hint"></div></div>
+    <button id="talk"><span class="fc"></span><span class="tx"><b></b><em></em></span><i data-i="next"></i></button>
     <div id="htr">
       <canvas id="mini" width="300" height="300"></canvas>
       <div class="tools">

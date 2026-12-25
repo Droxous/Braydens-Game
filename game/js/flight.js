@@ -15,16 +15,16 @@ export class Flight {
   update(dt, I, w) {
     const D = this.def, S = this.pos; this.cool -= dt; this.boostK = damp(this.boostK, I.boost ? 1 : 0, 3.2, dt);
     if (this.state === 'ground') return this.ground(dt, I, w); if (this.state === 'auto') return this.auto(dt, w);
-    const agile = D.turn * (this.agile || 1), hov = D.hover; let tv = D.spd * (this.mul || 1) * (I.boost ? 1.95 : I.slow ? (hov ? 0 : .58) : 1); tv *= 1 - .22 * Math.sin(this.p); this.v = damp(this.v, tv, I.boost ? 1.5 : 1.1, dt);
+    const agile = D.turn * (this.agile || 1), hov = D.hover || D.dive, RAD = w.zone.radius || RADIUS; let tv = D.spd * (this.mul || 1) * (I.boost ? 1.95 : I.slow ? (hov ? 0 : .58) : 1); tv *= 1 - .22 * Math.sin(this.p); this.v = damp(this.v, tv, I.boost ? 1.5 : 1.1, dt);
     let tx = I.x, ty = I.y; const ground = w.ground(S.x, S.z);
     // map edge: turn for home
-    const R = Math.hypot(S.x, S.z); if (R > RADIUS) { const home = Math.atan2(S.x, S.z), d = wrapAngle(home - this.h), k = smooth(RADIUS, RADIUS + 500, R); if (Math.abs(d) > .5) { tx = lerp(tx, clamp(-d * 2, -1, 1), k); if (!this.edge) { this.edge = 1; this.ev('edge'); } } } else if (R < RADIUS - 300) this.edge = 0;
+    const R = Math.hypot(S.x, S.z); if (R > RAD) { const home = Math.atan2(S.x, S.z), d = wrapAngle(home - this.h), k = smooth(RAD, RAD + 500, R); if (Math.abs(d) > .5) { tx = lerp(tx, clamp(-d * 2, -1, 1), k); if (!this.edge) { this.edge = 1; this.ev('edge'); } } } else if (R < RAD - 300) this.edge = 0;
     const slowTurn = lerp(1.25, 1, clamp(this.v / D.spd)); this.turnV = damp(this.turnV, tx * agile * slowTurn, 4.2, dt); this.h = wrapAngle(this.h - this.turnV * dt);
     this.r = damp(this.r, -tx * (hov ? .5 : 1.02) * lerp(.4, 1, clamp(this.v / D.spd * 1.4)), 4, dt);
     let tp = ty * (hov ? .5 : .78); const over = this.overRunway(w);
     if (!over || this.assist > 0) { const vh = Math.max(this.v, 30); let need = -9; for (const t of [.5, 1.1, 1.9, 3]) { const dd = vh * t, g = w.ground(S.x - Math.sin(this.h) * dd, S.z - Math.cos(this.h) * dd) + this.belly + 7 + this.size * .15; need = Math.max(need, Math.atan2(g - S.y, dd)); } if (need > tp - .02) { tp = Math.min(Math.max(tp, need + .04), 1.15); this.helping = true; } else this.helping = false; }
     if (this.assist > 0) { this.assist -= dt; tp = Math.max(tp, .24); }
-    const top = w.zone.space ? 2700 : 4500; if (S.y > top - 300 && w.zone.space) tp = Math.min(tp, (top - S.y) / 300 * .6); if (S.y > 4150 && !w.zone.space && !this.spaced) { this.spaced = true; this.ev('space'); }
+    const lid = w.zone.top || (w.zone.space ? 2700 : 0), soft = w.zone.top ? 90 : 300; if (lid && S.y > lid - soft) { tp = Math.min(tp, (lid - S.y) / soft * .6); if (S.y > lid) S.y = lid; } if (S.y > 4150 && !lid && !this.spaced) { this.spaced = true; this.ev('space'); }
     this.p = damp(this.p, tp, hov ? 3.2 : 2.7, dt);
     if (this.trick) { const T = this.trick; T.t += dt; const u = clamp(T.t / T.T); if (T.k === 'loop') T.a = u * TAU; else T.a = (u * u * (3 - 2 * u)) * TAU * T.d; if (u >= 1) { const k = T.k; this.trick = null; this.ev('trick', k); } }
     this.dirty(); this.vy = damp(this.vy, hov ? ty * 34 * (1 - clamp(this.v / D.spd)) : 0, 3, dt); this.vel.copy(this.fwd).multiplyScalar(this.v); this.vel.y += this.vy; S.addScaledVector(this.vel, dt);

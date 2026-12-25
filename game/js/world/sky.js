@@ -6,22 +6,24 @@ export const TIMES = {
   day: { name: 'Sunny', top: '#1767d2', mid: '#5fb2f2', hor: '#cfeafb', gnd: '#9db6c4', sun: '#fff3d8', sunI: 2.9, hemiS: '#bfe0ff', hemiG: '#8a8f6a', hemiI: 1.25, el: 44, az: 38, stars: 0, night: 0, cloudL: '#ffffff', cloudD: '#a9c0d6', glow: '#fff1c4', fog: .000095 },
   sunset: { name: 'Sunset', top: '#33408f', mid: '#c9688f', hor: '#ffb36b', gnd: '#8d6a72', sun: '#ffb469', sunI: 3.1, hemiS: '#f0bdd2', hemiG: '#a07a66', hemiI: 1.75, el: 12, az: 212, stars: .15, night: .35, cloudL: '#ffd3a1', cloudD: '#a1638f', glow: '#ff9c4a', fog: .000105 },
   night: { name: 'Night', top: '#070d2b', mid: '#13245a', hor: '#2f4a86', gnd: '#101a36', sun: '#a9c4ff', sunI: 1.25, hemiS: '#6c88d8', hemiG: '#2c385c', hemiI: 1.15, el: 32, az: 148, stars: 1, night: 1, cloudL: '#7f95cc', cloudD: '#26345f', glow: '#dfe9ff', fog: .0001 },
+  sea: { name: 'Under water', top: '#7fe6f5', mid: '#2ba6d6', hor: '#1d8fc4', gnd: '#0b4a86', sun: '#d8f6ff', sunI: 2.0, hemiS: '#a8e4ff', hemiG: '#2f6f9a', hemiI: 1.25, el: 72, az: 30, stars: 0, night: 0, cloudL: '#fff', cloudD: '#acd', glow: '#dffaff', fog: .00074 },
+  mars: { name: 'Mars day', top: '#b0683f', mid: '#dc9a66', hor: '#f2c79a', gnd: '#a86a48', sun: '#ffe9cf', sunI: 2.9, hemiS: '#ffd9b0', hemiG: '#8a4a30', hemiI: 1.15, el: 36, az: 40, stars: 0, night: 0, cloudL: '#ffe0c0', cloudD: '#c98a60', glow: '#dff0ff', fog: .000085 },
   space: { name: 'Space', top: '#01020a', mid: '#02040f', hor: '#070b1c', gnd: '#05070f', sun: '#ffffff', sunI: 3.4, hemiS: '#5d6f9e', hemiG: '#4a4a52', hemiI: .75, el: 34, az: 48, stars: 1.3, night: .5, cloudL: '#fff', cloudD: '#889', glow: '#ffffff', fog: .00002 }
 };
 const DOME_V = 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}';
 const DOME_F = `varying vec3 d;uniform vec3 top,mid,hor,gnd,sunC,sunD;uniform float stars,aur,t,space,moon,ov,flash,bow;uniform vec3 bowD;uniform sampler2D nz;
 float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-void main(){vec3 v=normalize(d);float y=v.y;
+void main(){vec3 v=normalize(d);float sp=min(space,1.),y=space>1.5?.5:v.y;
 vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=mix(c,top,smoothstep(.12,.75,y));c=mix(c,gnd,smoothstep(0.,-.14,y)*.75);
-c=mix(c,vec3(.004,.007,.03),space*smoothstep(-.12,.5,y+space*.35));
+c=mix(c,vec3(.004,.007,.03),sp*smoothstep(-.12,.5,y+sp*.35));
 float sd=max(dot(v,sunD),0.);float low=1.-abs(sunD.y);
 c+=sunC*(pow(sd,8.)*.16*low+pow(sd,60.)*.28+pow(sd,420.)*.7*(1.-moon));
 float disc=smoothstep(.99935,.9996,sd)*(1.-ov);if(moon>.5){disc=smoothstep(.99885,.9990,sd)*(1.-ov);float cr=texture2D(nz,v.xy*7.).g;c=mix(c,vec3(1.,.98,.9)*(.75+.35*cr),disc);}else c=mix(c,vec3(1.5,1.42,1.2),disc);
-if(y>0.&&space<.6){vec2 q=v.xz/(y+.16);float n=texture2D(nz,q*.085+t*.0006).g*.6+texture2D(nz,q*.31-t*.0009).r*.4;float ci=smoothstep(.52,.86,n)*smoothstep(.02,.3,y)*(1.-space);c=mix(c,mix(hor,vec3(1.),.35)*(1.-moon*.55),ci*.42);}
+if(y>0.&&sp<.6){vec2 q=v.xz/(y+.16);float n=texture2D(nz,q*.085+t*.0006).g*.6+texture2D(nz,q*.31-t*.0009).r*.4;float ci=smoothstep(.52,.86,n)*smoothstep(.02,.3,y)*(1.-sp);c=mix(c,mix(hor,vec3(1.),.35)*(1.-moon*.55),ci*.42);}
 if(ov>0.&&y>-.02){vec2 q=v.xz/(y+.16);float n=texture2D(nz,q*.07+t*.0016).g*.62+texture2D(nz,q*.23-t*.0022).g*.38;c*=mix(1.,.66+.68*n,ov*smoothstep(-.02,.14,y));}c+=vec3(.5,.56,.72)*flash*(.25+.75*smoothstep(.9,-.1,y))*ov;
 if(bow>0.){float an=acos(clamp(dot(v,normalize(bowD-vec3(0.,.16,0.))),-1.,1.));float b=(an-.63)/.075;if(b>0.&&b<1.&&y>-.02){vec3 rb=clamp(abs(fract((1.-b)*.8+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);c+=(rb*.62)*bow*sin(b*3.1416)*smoothstep(-.02,.12,y);}}
-float st=max(stars,space)*(1.-ov);if(st>0.&&y>-.05){vec3 g=v*210.;vec3 f=floor(g);float h=h31(f);if(h>.9915){float m=length(fract(g)-.5);float tw=.65+.35*sin(t*2.+h*900.);c+=vec3(.9,.95,1.)*smoothstep(.34,.0,m)*st*tw*smoothstep(-.05,.12,y);}
-vec3 mn=vec3(.5,.45,-.74),m1=vec3(.83,0.,.56);float ml=dot(v,mn),mw=exp(-pow(ml*3.4,2.));vec2 mu=vec2(atan(dot(v,m1),dot(v,cross(mn,m1))),ml);float mc=texture2D(nz,mu*vec2(.31,.9)).g,m2=texture2D(nz,mu*vec2(.9,2.3)+.3).r;c+=mix(vec3(.16,.2,.42),vec3(.4,.26,.42),mc)*mw*st*mix(.24,.6,space)*smoothstep(.3,.85,mc*.65+m2*.45);}
+float st=max(stars,sp)*(1.-ov);if(st>0.&&y>-.05){vec3 g=v*210.;vec3 f=floor(g);float h=h31(f);if(h>.9915){float m=length(fract(g)-.5);float tw=.65+.35*sin(t*2.+h*900.);c+=vec3(.9,.95,1.)*smoothstep(.34,.0,m)*st*tw*smoothstep(-.05,.12,y);}
+vec3 mn=vec3(.5,.45,-.74),m1=vec3(.83,0.,.56);float ml=dot(v,mn),mw=exp(-pow(ml*3.4,2.));vec2 mu=vec2(atan(dot(v,m1),dot(v,cross(mn,m1))),ml);float mc=texture2D(nz,mu*vec2(.31,.9)).g,m2=texture2D(nz,mu*vec2(.9,2.3)+.3).r;c+=mix(vec3(.16,.2,.42),vec3(.4,.26,.42),mc)*mw*st*mix(.24,.6,sp)*smoothstep(.3,.85,mc*.65+m2*.45);}
 if(aur>0.&&y>.03){vec2 q=v.xz/(y+.35);float w=texture2D(nz,vec2(q.x*.16+t*.004,q.y*.05)).g;float b=sin(q.x*2.2+w*9.+t*.12)*.5+.5;float r=texture2D(nz,vec2(q.x*1.3+w*1.2,t*.008)).r;float a=pow(b,3.)*smoothstep(.05,.24,y)*smoothstep(.95,.4,y)*(.45+r);c+=mix(vec3(.1,1.,.55),vec3(.55,.25,1.),smoothstep(.25,.7,y+w*.2))*a*aur*.85;}
 gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
@@ -62,11 +64,11 @@ export class Sky {
   apply(id, zone = {}) {
     const p = { ...TIMES[id], ...(zone.sky?.[id] || {}) }, u = this.u; this.id = id; this.p = p; for (const k of ['top', 'mid', 'hor', 'gnd']) u[k].value.set(p[k]); u.sunC.value.set(p.glow); const e = p.el * Math.PI / 180, a = p.az * Math.PI / 180; this.dir = u.sunD.value.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)); u.stars.value = p.stars; u.moon.value = id === 'night' ? 1 : 0; u.aur.value = (zone.aurora && id === 'night') ? 1 : 0;
     this.sun.color.set(p.sun); this.sun.intensity = p.sunI; this.hemi.color.set(p.hemiS); this.hemi.groundColor.set(p.hemiG); this.hemi.intensity = p.hemiI; this.fogBase = p.fog; this.scene.fog.density = p.fog; this.scene.fog.color.set(p.hor); this.night = p.night; this.cu.lit.value.set(p.cloudL); this.cu.dark.value.set(p.cloudD); this.cu.fogC.value.set(p.hor); this.clouds.visible = !zone.noClouds; this.isSpace = !!zone.space;
-    u.space.value = zone.space ? 1 : 0; u.ov.value = u.flash.value = 0; const bw = u.bow.value; u.bow.value = 0; if (this.rt) this.rt.dispose(); this.rt = this.pm.fromScene(this.envScene, 0, .1, 10); u.bow.value = bw; this.scene.environment = this.rt.texture; this.scene.environmentIntensity = id === 'night' ? .55 : .5; this.horC = C(p.hor); this.moody = true; this.mood();
+    u.space.value = zone.void ? 2 : zone.space ? 1 : 0; u.ov.value = u.flash.value = 0; const bw = u.bow.value; u.bow.value = 0; if (this.rt) this.rt.dispose(); this.rt = this.pm.fromScene(this.envScene, 0, .1, 10); u.bow.value = bw; this.scene.environment = this.rt.texture; this.scene.environmentIntensity = id === 'night' ? .55 : .5; this.horC = C(p.hor); this.moody = true; this.mood();
   }
   update(cam, focus, dt) {
     this.t += dt; this.mood(); const u = this.u; u.t.value = this.t; this.dome.position.copy(cam.position);
-    if (!this.isSpace) { const s = clamp((cam.position.y - 2000) / 2300); u.space.value = s; this.scene.fog.density = this.fogBase * (1 - s * .55); this.scene.fog.color.copy(this.horC).lerp(_sp, s * .35); this.cu.fd.value = this.scene.fog.density; }
+    if (!this.isSpace && !this.p.fix) { const s = clamp((cam.position.y - 2000) / 2300); u.space.value = s; this.scene.fog.density = this.fogBase * (1 - s * .55); this.scene.fog.color.copy(this.horC).lerp(_sp, s * .35); this.cu.fd.value = this.scene.fog.density; }
     const R = this.q.shadowR, st = R * 2 / this.q.shadow * 8; this.sun.target.position.set(Math.round(focus.x / st) * st, focus.y, Math.round(focus.z / st) * st); this.sun.position.copy(this.sun.target.position).addScaledVector(this.dir, 1200); this.sun.target.updateMatrixWorld();
     if (this.clouds.visible && --this.cf <= 0) { this.cf = 12; this.sortClouds(cam); }
   }

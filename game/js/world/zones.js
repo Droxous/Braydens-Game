@@ -5,6 +5,7 @@ import { ANIMALS, wing } from './scenery.js';
 import { makePlane, planeById } from '../planes.js';
 import { save } from '../save.js';
 import { more } from './zones2.js';
+import { far } from './zones3.js';
 
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const set = (o, c) => { o[0] = c[0]; o[1] = c[1]; o[2] = c[2]; };
@@ -283,6 +284,7 @@ Z({
 });
 
 // river carving runs after everything else so rivers always cut cleanly
+ZONES.splice(ZONES.length - 1, 0, far.reef, far.cape, far.orbit); ZONES.push(far.mars, far.saturn);
 ZONES.splice(1, 0, ...more({ herd, sailing, balloons, birds, traffic, town, spinner, railway, land, isle }));
 for (const z of ZONES) if (z.carve) { const h = z.height; z.height = (x, y) => z.carve(x, y, h(x, y)); }
 export const zoneById = id => ZONES.find(z => z.id === id) || ZONES[0];
