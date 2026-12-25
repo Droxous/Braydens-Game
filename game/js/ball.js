@@ -49,6 +49,8 @@ export class Pitch {
       // the grass slopes up at the edge, so the ball rolls back
       if (!air) { const m = 26; if (ax > X - m) v.x -= sx * 13 * dt * (ax - X + m) / m; if (az > Z - m && ax > GW) v.z -= s * 13 * dt * (az - Z + m) / m; }
     }
+    // a ball that stays at the edge for long hops back to the middle
+    if (!b.in && (Math.abs(p.x) > HW - 38 || Math.abs(p.z) > HL - 38)) { if ((b.edge = (b.edge || 0) + dt) > 7) { b.edge = 0; const l = Math.hypot(p.x, p.z) || 1; v.set(-p.x / l * 62, 34, -p.z / l * 62); sfx.boing(); } } else b.edge = 0;
     for (const o of W) this.touch(b, o);
   }
   touch(b, o) {
