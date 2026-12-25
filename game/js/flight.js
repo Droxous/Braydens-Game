@@ -11,7 +11,7 @@ export class Flight {
   dirty() { const p = this.pt(); this.fwd.set(-Math.sin(this.h) * Math.cos(p), Math.sin(p), -Math.cos(this.h) * Math.cos(p)); }
   pt() { return this.p + (this.trick?.k === 'loop' ? this.trick.a : 0); }
   overRunway(w, pad = 14) { const A = w.airport; if (!A) return false; const [x, z] = A.local(this.pos.x, this.pos.z); return Math.abs(x) < A.W / 2 + pad && Math.abs(z) < A.L + 20; }
-  startTrick(x, y) { if (this.trick || this.state !== 'air') return false; if (y > .45) this.trick = { k: 'loop', a: 0, t: 0, T: clamp(this.size / 7, 1.9, 3.2) }; else { this.dir = x > .2 ? -1 : x < -.2 ? 1 : -(this.dir || 1); this.trick = { k: 'roll', a: 0, t: 0, T: .95, d: this.dir }; } this.loops++; return this.trick.k; }
+  startTrick(x, y) { if (this.trick || this.state !== 'air') return false; if (this.want) { y = this.want === 'loop' ? 1 : 0; } if (y > .45) this.trick = { k: 'loop', a: 0, t: 0, T: clamp(this.size / 7, 1.9, 3.2) }; else { this.dir = x > .2 ? -1 : x < -.2 ? 1 : -(this.dir || 1); this.trick = { k: 'roll', a: 0, t: 0, T: .95, d: this.dir }; } this.loops++; return this.trick.k; }
   update(dt, I, w) {
     const D = this.def, S = this.pos; this.cool -= dt; this.boostK = damp(this.boostK, I.boost ? 1 : 0, 3.2, dt);
     if (this.state === 'ground') return this.ground(dt, I, w); if (this.state === 'auto') return this.auto(dt, w);
