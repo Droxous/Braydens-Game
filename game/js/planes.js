@@ -2,6 +2,7 @@
 import { THREE, Kit, surface, mirrorX, canvasTex, clamp, lerp, smooth, TAU, rng } from './util.js';
 import { PB, shade, wingPaint, milWing, finPaint, airline, military, cockpit, airliner, camo, MARKS, LOGOS } from './planebuilder.js';
 import { look, lookPal, dress } from './paint.js';
+import { pickleGuy } from './jobkit.js';
 
 export const pal = (base, accent, accent2, more) => ({ base, accent, accent2, ...more });
 const WHITE = '#f7f9fb';
@@ -269,6 +270,16 @@ add('sleigh', 'fun', "Santa's Sleigh", 'Ho ho ho! Rudolph lights the way. Drop p
   const legs = []; const deer = (x, z, red) => { const q = new Kit(); q.ball(.5, '#8a5a33', 0, 0, 0, .8, .85, 1.7).ball(.3, '#f3e2c4', 0, -.22, 0, .8, .7, 2).bar([0, .2, -.6], [0, .85, -1], .22, '#8a5a33', 8, .16).ball(.27, '#8a5a33', 0, 1, -1.15, .9, .9, 1.35).ball(red ? .14 : .08, red ? '#ff2a2a' : '#2b1a10', 0, .97, -1.52).ball(.09, '#fff', 0, .15, .85).torus(.3, .06, '#d7263d', 0, .5, -.8, 1.0); for (const s of [1, -1]) q.bar([s * .12, 1.2, -1.05], [s * .4, 1.75, -.95], .04, '#d9b98a').bar([s * .4, 1.75, -.95], [s * .3, 2.1, -1.15], .035, '#d9b98a').bar([s * .3, 1.55, -1], [s * .58, 1.75, -1.2], .035, '#d9b98a').ball(.05, '#17191d', s * .17, 1.08, -1.32); const g = new THREE.Group(); g.position.set(x, .35, z); const b = q.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 })); g.add(b); for (const [lx, lz, ph] of [[.24, -.55, 0], [-.24, -.55, 2], [.24, .6, 3], [-.24, .6, 5]]) { const l = new Kit().bar([0, 0, 0], [0, -1.1, 0], .1, '#7a4c2a', 6, .07).mesh(new THREE.MeshStandardMaterial({ vertexColors: true })); l.position.set(lx, -.25, lz); g.add(l); legs.push([l, ph + z]); } p.root.add(g); g.userData.bob = z; legs.push([g, null]); };
   deer(0, 1.8, true); for (const z of [5, 8.2, 11]) { deer(.95, z); deer(-.95, z); } for (const s of [1, -1]) k.tube([[s * .45, .6, 1.6], [s * .5, .55, 6], [s * .5, .6, 10], [s * .5, .9, 14.4]], .035, '#5b3a22', 24);
   p.tick = t => { for (const [o, ph] of legs) if (ph === null) o.position.y = .35 + Math.sin(t * 5 + o.userData.bob) * .13; else o.rotation.x = Math.sin(t * 9 + ph) * .65; }; p.tips = [new THREE.Vector3(1.1, -.9, 19), new THREE.Vector3(-1.1, -.9, 19)]; p.gear([], -1.25);
+});
+// the villain's own machine: you get it when the star story is done
+add('pickle', 'fun', 'Pickle Copter', 'Professor Pickle built it from a giant cucumber, a hat and a vacuum cleaner. Now it is yours!', { spd: 100, turn: 1.35, snd: 'heli', act: 'star', hover: true, unlock: 999, story: true }, { L: 15, span: 11, D: 4.4, pal: pal('#6fb32c', '#7a35c9', '#ffd12e'), rough: .4, metal: .05, noLights: true, disp: 17 }, p => {
+  const k = p.k, G = ['#4c9320', '#93d64e'], P = '#7a35c9', Y = '#ffd12e'; k.add(p.loft([[1, .3, .3, .1], [1.7, 1.1, 1.1, .05], [3.4, 1.8, 1.8, -.05], [7, 2.15, 2.1, -.1], [10.6, 1.8, 1.8, .1], [13, 1.05, 1.05, .35], [14, .2, .2, .5]], 26, 26), G);
+  for (let i = 0; i < 26; i++) { const z = 2.6 + (i * 3.7) % 9.6, a = i * 2.4, r = z < 7 ? lerp(1.55, 2.1, (z - 2.6) / 4.4) : lerp(2.1, 1.25, (z - 7) / 5.2); if (Math.cos(a) > .55 && z < 7.5) continue; k.ball(.34 + (i % 3) * .08, i % 2 ? '#a9e066' : '#5a9e24', Math.sin(a) * r, Math.cos(a) * r, z, 1, 1, 1, 8); }
+  k.cyl(1.15, .5, 1.9, [Y, '#fff0a8'], 0, .1, 1.5, 22, -Math.PI / 2, 0, 0).torus(1.15, .17, P, 0, .1, -.4, 0, 0, 0, 26).cyl(1.05, 1.05, .1, '#2a1440', 0, .1, -.32, 22, -Math.PI / 2); k.torus(1.78, .16, P, 0, .1, 10.7, 0, 0, 0, 30).torus(1.42, .13, Y, 0, .24, 11.9, 0, 0, 0, 26);
+  k.torus(1.3, .24, P, 0, 1.75, 4.95, Math.PI / 2, 0, 0, 24).cyl(1.25, 1.25, .1, '#2a1440', 0, 1.7, 4.95, 22); k.at(0, .7, 5, 0, 0, 0, 1.75, q => pickleGuy(q)); for (const s of [1, -1]) k.bar([s * .95, 2.8, 5], [s * .5, 2.3, 3.5], .13, '#4c9320', 7).ball(.22, '#ffffff', s * .5, 2.3, 3.45, 1, 1, 1, 9); k.torus(.55, .08, '#2a1440', 0, 2.25, 3.4, -.5, 0, 0, 16);
+  k.cyl(.16, .24, 4.3, '#cfd6dd', 0, 1.7, 8.9, 10).ball(.34, Y, 0, 6.2, 8.9, 1, .8, 1, 12); p.rotor(0, 5.95, 8.9, 5.3, 4, { col: P }); p.prop(0, .5, 14.2, 1.7, 3, { col: P, spin: Y, back: true });
+  k.extrude([[-10.6, 1.3], [-12.2, 4.2], [-14, 4.6], [-13.4, .8]], .26, P, 0, 0, 0, 0, Math.PI / 2); for (const s of [1, -1]) { k.at(0, .4, 0, 0, 0, -s * 1.45, 1, q => q.extrude([[-10.4, .5], [-12.4, 3.6], [-13.8, 3.8], [-13.2, .5]], .22, P, 0, 0, 0, 0, Math.PI / 2)); k.bar([s * 1.6, -3, 2.6], [s * 1.6, -3, 10.4], .15, P, 8).bar([s * 1.2, -1.6, 4.2], [s * 1.6, -3, 4], .11, Y, 6).bar([s * 1.2, -1.6, 9], [s * 1.6, -3, 9.2], .11, Y, 6).ball(.2, P, s * 1.6, -3, 2.6, 1, 1, 1, 8).ball(.2, P, s * 1.6, -3, 10.4, 1, 1, 1, 8); }
+  p.topY = 6.2; p.tips = [new THREE.Vector3(3.6, .5, 13), new THREE.Vector3(-3.6, .5, 13)]; p.gear([], -3.15);
 });
 
 /* ---------- paint shop ---------- */
