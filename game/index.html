@@ -287,12 +287,29 @@
       <div class="mh"><h1>Grown-ups</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
       <label class="field">Player's name<input id="i-name" maxlength="12" autocomplete="off" spellcheck="false"></label>
       <div class="field">Birthday<div class="sel"><select id="i-bm" aria-label="Month"></select><select id="i-bd" aria-label="Day"></select></div></div>
+      <div class="field">Play time each day<div class="sel"><select id="i-limit" aria-label="Play time each day"></select></div></div>
       <div class="field">Holiday parties<div class="sel"><select id="i-party" aria-label="Holiday parties"></select></div></div>
       <div id="toggles"></div>
       <div class="field">Picture quality<div class="seg" id="qual"></div></div>
       <div class="field" id="keys"><span>Keyboard</span><p>Arrows or WASD steer. <kbd>Space</kbd> turbo. <kbd>Shift</kbd> slow or back up. <kbd>R</kbd> trick. <kbd>F</kbd> action. <kbd>V</kbd> swap plane, car, boat. <kbd>C</kbd> view. <kbd>O</kbd> photo. <kbd>E</kbd> hop out. <kbd>L</kbd> land. <kbd>Esc</kbd> menu. A game controller works too.</p></div>
       <div class="row spread"><button class="btn small white" id="b-full"><span>Full screen</span></button><claude-share></claude-share><button class="btn small white" id="b-reset"><span>Start over</span></button></div>
       <p id="full-tip" hidden>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. Start Sky Adventure from its new icon: it fills the whole screen, and swiping won't close it.</p>
+    </div>
+  </section>
+
+  <section class="scr" id="bye">
+    <div id="bye-sky"></div>
+    <div id="bye-p"></div>
+    <div id="bye-c"><h1 id="bye-t"></h1><p id="bye-s"></p><div id="bye-n"></div></div>
+    <button class="btn small white" id="bye-g"><i data-i="gear"></i><span>Grown-ups</span></button>
+  </section>
+
+  <section class="modal" id="gate">
+    <div class="sheet">
+      <div class="mh"><h1>For grown-ups</h1><button class="btn round white" data-close aria-label="Close"><i data-i="x"></i></button></div>
+      <div id="gt-s"><b id="gt-q"></b><b id="gt-a"></b></div>
+      <div id="gt-k"></div>
+      <div id="gt-m"><button class="btn big mint" data-m="10"><span>10 more minutes</span></button><button class="btn big sky" data-m="30"><span>30 more minutes</span></button><button class="btn big white" data-m="0"><span>No limit today</span></button></div>
     </div>
   </section>
 

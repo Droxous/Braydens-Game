@@ -1,7 +1,7 @@
 // Remembers stars, stickers and settings on this device. Everything still works if storage is blocked.
 // On a claude.ai page it also keeps a private copy with the player's own account, so an iPad and a PC share progress.
 const KEY = 'sky-adventure-1';
-const base = { name: 'Captain', stars: 0, found: {}, zones: {}, plane: 'b747', last: { air: 'b747', car: 'super', boat: 'speed' }, seen: {}, paint: {}, done: {}, jobs: {}, tracks: { n: 0, s: [] }, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {}, reset: 0, adv: {}, days: {}, bday: '', party: 'auto', mine: [], photos: {} };
+const base = { name: 'Captain', stars: 0, found: {}, zones: {}, plane: 'b747', last: { air: 'b747', car: 'super', boat: 'speed' }, seen: {}, paint: {}, done: {}, jobs: {}, tracks: { n: 0, s: [] }, voice: true, music: true, sound: true, invert: false, help: 0, quality: 'auto', flights: 0, unlocked: {}, reset: 0, adv: {}, days: {}, bday: '', party: 'auto', limit: 0, mine: [], photos: {} };
 const fresh = () => JSON.parse(JSON.stringify(base));
 let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { }
 export const save = { ...fresh(), ...d }; save.last = { ...base.last, ...save.last }; if (!Array.isArray(save.mine)) save.mine = []; if (!Array.isArray(save.tracks?.s)) save.tracks = { n: 0, s: [] };
