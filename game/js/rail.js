@@ -118,6 +118,11 @@ const pile = i => new Kit().rock(9, '#ffffff', 0, 0, 0, 1, .8, .9, i).rock(6, '#
 const giftBox = i => { const c = LC[i % 6], d = LC[(i + 2) % 6]; return new Kit().soft(5, 5, 5, .4, c).cbox(5.2, 5.2, 1.2, d).cbox(1.2, 5.2, 5.2, d).ball(1.3, d, 1, 3.2, 0).ball(1.3, d, -1, 3.2, 0).mesh(); };
 const cabin = i => { const k = new Kit().box(18, 11, 15, ['#c9463a', '#2f7a47', '#c98a3a', '#3a6ea8'][i % 4]); for (const s of [1, -1]) k.cbox(22, 1.6, 11, '#f7fbff', 0, 14, s * 4.4, s * .72); k.box(3, 9, 3, '#8c5a3c', 5, 12, 2).box(3.6, 1.2, 3.6, '#ffffff', 5, 21, 2).box(4, 7, .5, '#6b4326', 0, 0, -7.6).cbox(3.6, 3.6, .5, '#ffe08a', 6, 6, -7.6).cbox(3.6, 3.6, .5, '#ffe08a', -6, 6, -7.6).torus(1.4, .4, '#2f7a47', 0, 9, -7.9); return k.mesh(); };
 
+// just drive: stop at any station and people get on and off
+export const freeTrain = i => base({
+  t: 'Train ride', free: true, back: q => q.train.halt ? q.train.halt.at(-8, 14, 1) : null, setup(q) { const n = q.w.rail.stops.length; for (let k = 0; k < n; k++) q.train.crowd(k, [['kid', k], ['tourist', k + 1]]); },
+  steps: [T({ still: true, tools: 'act', text: 'Train ride', start() { this.T = 1; }, update(q, dt) { return (this.T -= dt) <= 0; } }), ...Array.from({ length: 60 }, (_, k) => q => { const n = q.w.rail.stops.length, a = (i + k + 1) % n; return [RS.board(a - 1 < 0 ? n - 1 : a - 1), RS.leg(a), RS.exit(a, p => p.seat < 1 || p.car === 1 + k % 3)][k % 3]; })]
+});
 export const TRAIN = [
   { id: 'steam', name: 'All aboard!', zone: 'canyon', make: () => base({
     t: 'All aboard!', win: 'What a train driver!', sub: 'Everybody got home', setup(q) { const E = q.train; E.crowd(0, [['kid', 0], ['camper', 1], ['kid', 3]]); E.crowd(1, [['granny', 0], ['tourist', 1], ['dino', 0], ['cat', 1]]); },

@@ -276,4 +276,5 @@ export function makePlane(def, { paint = 0, name = 'Captain' } = {}) {
   const o = { L: def.o.L, ...def.o }, L = look(paint), q = L ? lookPal(L, o, def.o.pal) : def.o.pal, p = new PB(o, q, name.slice(0, 12)); if (def.prep) def.prep(p); const src = def.build; src(p);
   const r = p.finish(); r.def = def; r.half = r.size / 2; def.after?.(p, r); if (L) dress(p, r, L, def, def.o.pal); return r;
 }
-export const planeById = id => PLANES.find(p => p.id === id) || PLANES[0];
+export const MORE = []; // rides that live in the world only: taxis, vans and pickups
+export const planeById = id => PLANES.find(p => p.id === id) || MORE.find(p => p.id === id) || PLANES[0];

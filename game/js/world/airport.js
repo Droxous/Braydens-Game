@@ -28,6 +28,7 @@ export function makeAirport(w, A) {
   // windsock
   const sock = new Kit(); for (let i = 0; i < 5; i++) sock.cyl(1.6 - i * .22, 1.8 - i * .22, 2.4, i % 2 ? '#fff' : '#ff5a1f', 0, 0, i * 2.4, 10, Math.PI / 2, 0, 0, true); const sm = sock.mesh(); sm.material = sm.material.clone(); sm.material.side = THREE.DoubleSide; sm.position.set(48, 11, 420); g.add(sm); g.add(new Kit().cyl(.25, .3, 12, '#fff', 48, 0, 420, 6).mesh()); w.anim(t => { sm.rotation.y = .6 + Math.sin(t * .7) * .2; sm.rotation.x = .12 + Math.sin(t * 2.3) * .08; });
   // parked planes
-  if (!moon) (A.park || ['a320', 'b777', 'atr', 'crj']).slice(0, w.q.parked).forEach((id, i) => { const d = PLANES.find(p => p.id === id), p = makePlane(d, { name: save.name, paint: 0 }); p.lights.forEach(l => l.visible = false); p.group.position.set(S * 152, .5 - p.belly, -124 + i * 62 + 16); p.group.rotation.y = Math.PI / 2; g.add(p.group); });
+  if (!moon) (A.park || ['a320', 'b777', 'atr', 'crj']).slice(0, w.q.parked).forEach((id, i) => { const d = PLANES.find(p => p.id === id), p = makePlane(d, { name: save.name, paint: 0 }); p.lights.forEach(l => l.visible = false); p.group.position.set(S * 152, .5 - p.belly, -124 + i * 62 + 16); p.group.rotation.y = Math.PI / 2; g.add(p.group); const q = W2(S * 152, -124 + i * 62 + 16); w.rides.push({ id, m: p.group, x: q[0], z: q[1], y: A.h, h: A.ry + Math.PI / 2, size: p.size, runway: true }); });
+  for (const [x, z] of [[-196, 196], [-120, 196]]) { const q = W2(x, z); w.pad(q[0], q[1]); }
   return { x: A.x, z: A.z, h: A.h, ry: A.ry, L, W, toWorld: W2, local(x, z) { const dx = x - A.x, dz = z - A.z; return [dx * cs - dz * sn, dx * sn + dz * cs]; } };
 }

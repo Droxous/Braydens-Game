@@ -24,7 +24,7 @@ else diffuseColor.rgb=mix(diffuseColor.rgb*.82,vec3(.9,.94,1.),uWhite);`)
 }
 
 export class World {
-  constructor(scene, sky, zone, q) { this.scene = scene; this.sky = sky; this.zone = zone; this.q = q; this.g = new THREE.Group(); this.anims = []; this.spots = []; this.cells = new Map(); this.bl = []; this.sectors = []; this.r = rng(zone.seed || 5); this.t = 0; this.dyn = []; this.nightLights = []; this.decks = new Map(); this.loops = []; this.ramps = []; this.life = []; }
+  constructor(scene, sky, zone, q) { this.scene = scene; this.sky = sky; this.zone = zone; this.q = q; this.g = new THREE.Group(); this.anims = []; this.spots = []; this.cells = new Map(); this.bl = []; this.sectors = []; this.r = rng(zone.seed || 5); this.t = 0; this.dyn = []; this.nightLights = []; this.decks = new Map(); this.loops = []; this.ramps = []; this.life = []; this.pads = []; this.rides = []; this.traffic = []; }
   async build(progress) {
     const z = this.zone; this.scene.add(this.g); z.flats = [...(z.flat0 || [])]; const A = z.airport; if (A) z.flats.push({ x: A.x, z: A.z, hx: 235, hz: 1080, ry: A.ry, h: A.h, blend: A.blend || 380 }); for (const f of z.sites || []) z.flats.push(f);
     this.terrain = new Terrain(z, z.void ? { ...this.q, grid: 64 } : this.q, this.sky); await this.terrain.generate(progress); this.g.add(this.terrain.g); if (z.void) this.terrain.g.visible = false;
@@ -40,6 +40,8 @@ export class World {
     const d = { x, z, w, l, h, y: y ?? this.ground(x, z), c: Math.cos(ry), s: Math.sin(ry) }, R = Math.hypot(w, l); for (let i = Math.floor((x - R) / 100); i <= (x + R) / 100; i++) for (let j = Math.floor((z - R) / 100); j <= (z + R) / 100; j++) { const k = i * 1000 + j; (this.decks.get(k) || this.decks.set(k, []).get(k)).push(d); } this.ramps.push(d);
     this.put(rampKit(w, l, h, col), x, z, { y: d.y, ry }); return d;
   }
+  // a trampoline. `to`: the place it throws you to
+  pad(x, z, to) { const y = this.floor(x, z), m = this.put(new Kit().torus(4.6, .5, to ? '#ffd12e' : '#ff5648', 0, 1.5, 0, Math.PI / 2, 0, 0, 28).cyl(4.3, 4.3, .3, '#2f6bd8', 0, 1.3, 0, 28).cyl(1.6, 1.6, .34, '#ffffff', 0, 1.34, 0, 20).box(.5, 1.6, .5, '#4a5262', 4.4, 0, 0).box(.5, 1.6, .5, '#4a5262', -4.4, 0, 0).box(.5, 1.6, .5, '#4a5262', 0, 0, 4.4).box(.5, 1.6, .5, '#4a5262', 0, 0, -4.4), x, z, { y }); this.pads.push({ x, y, z, r: 4.6, to, m, sq: 0 }); }
   // drive in at the bottom, go all the way round
   loopRing(x, z, ry, R = 26, col = '#ff5648') { const y = this.ground(x, z) + .3, L = { x, z, ry, R, y, w: 15, off: clamp((this.terrain.road?.w || 13) * .64, 9, 12), c: Math.cos(ry), s: Math.sin(ry) }; this.loops.push(L); this.put(loopKit(R, L.off, col), x, z, { y, ry }); return L; }
   add(o) { this.g.add(o); return o; }

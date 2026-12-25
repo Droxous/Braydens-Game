@@ -1,6 +1,6 @@
 // The garage and the harbour: every car, truck and boat. Models stand on y = 0, front at z = 0, in metres.
 import { THREE, Kit, kitMat, surface, canvasTex, clamp, lerp, smooth, TAU, glowTex } from './util.js';
-import { PLANES, CATS, pal, makePlane } from './planes.js';
+import { PLANES, MORE, CATS, pal, makePlane } from './planes.js';
 import { shade } from './planebuilder.js';
 
 export const KINDS = { air: { name: 'Fly', go: 'Fly!', first: 'b747', icon: 'plane' }, car: { name: 'Drive', go: 'Drive!', first: 'super', icon: 'car' }, boat: { name: 'Sail', go: 'Sail!', first: 'speed', icon: 'boat' } };
@@ -58,7 +58,7 @@ function after(p, r) {
 }
 // one light mesh per model for background traffic
 const average = m => { const c = new THREE.Color(), t = document.createElement('canvas'), x = t.getContext('2d'); t.width = t.height = 1; try { x.drawImage(m.map.image, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); } catch { c.set('#eee'); } return c.multiply(m.color); };
-export const extraById = id => EXTRA.find(d => d.id === id);
+MORE.push(...EXTRA); export const extraById = id => EXTRA.find(d => d.id === id);
 const geoCache = new Map(); let gm; export function vehicleGeo(id) {
   let o = geoCache.get(id); if (o) return o; const def = [...EXTRA, ...PLANES].find(d => d.id === id), r = makePlane(def, { name: 'Sky' }); r.group.updateMatrixWorld(true); const P = [], N = [], C = [], I = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); r.extra.visible = false;
   r.group.traverse(m => { if (!m.isMesh || !m.visible || (m.material.transparent && !(m.material.map && m.material.side === THREE.DoubleSide)) || (!m.geometry.attributes.color && !m.material.map)) return; const flat = m.geometry.attributes.color ? null : average(m.material); for (let q = m; q; q = q.parent) if (q === r.extra) return; const g = m.geometry, b = P.length / 3, a = g.attributes, gl = m.material.metalness > .5 ? .8 : 1; nm.getNormalMatrix(m.matrixWorld); for (let i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(m.matrixWorld); P.push(v.x, v.y - r.belly, v.z); v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); flat ? C.push(flat.r, flat.g, flat.b) : C.push(a.color.getX(i) * gl, a.color.getY(i) * gl, a.color.getZ(i) * gl); } const x = g.index; const n = x ? x.count : a.position.count, at = i => b + (x ? x.getX(i) : i); for (let i = 0; i < n; i++) I.push(at(i)); if (m.material.side === THREE.DoubleSide) for (let i = 0; i < n; i += 3) I.push(at(i), at(i + 2), at(i + 1)); });
