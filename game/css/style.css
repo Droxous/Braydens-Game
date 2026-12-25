@@ -96,7 +96,7 @@ small{font-size:15px;font-weight:500;color:#58729f}#t-name{font-size:clamp(26px,
 .act.dn,.act:active{transform:translateY(4px) scale(.97);box-shadow:0 1px 0 var(--d)}
 #b-boost{width:calc(var(--a)*1.42);height:calc(var(--a)*1.42);right:0;bottom:0;font-size:clamp(18px,3vmin,26px)}#b-boost i{font-size:calc(var(--a)*.58)}
 #b-act{right:calc(var(--a)*1.58);bottom:0}#b-trick{right:calc(var(--a)*1.2);bottom:calc(var(--a)*1.14)}#b-swap{--a:clamp(62px,10.8vmin,90px);right:0;bottom:calc(clamp(70px,12.4vmin,104px)*1.56)}#b-slow{--a:clamp(58px,10vmin,84px);right:calc(clamp(70px,12.4vmin,104px)*2.3);bottom:calc(clamp(70px,12.4vmin,104px)*1.12)}
-#hud:not([data-k=air]) #gauges div:nth-child(2),#hud:not([data-k=air]) #b-land{display:none}
+#hud[data-k=rail] #stick{display:none}#hud:not([data-k=air]) #gauges div:nth-child(2),#hud:not([data-k=air]) #b-land{display:none}
 .pulse{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 5px 0 var(--d),0 0 0 14px rgba(255,255,255,.45)}}
 #hbr kbd,.btn kbd,.tools kbd,#htl kbd{display:none}.keys #hbr kbd,.keys #b-land kbd,.keys #b-job kbd,.keys .tools kbd,.keys #htl kbd{display:inline-block}#b-menu{min-height:clamp(44px,6.6vmin,54px);padding:0 16px 0 12px;font-size:clamp(17px,2.8vmin,21px);border-radius:99px}.keys .round kbd{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%)}
 .keys .act kbd{position:absolute;bottom:-13px}.keys #s-base{opacity:.0}.keys #s-base.on{opacity:1}

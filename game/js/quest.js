@@ -25,7 +25,7 @@ export class Quest {
     if (this.gone || this.done) return; this.done = 1; const d = this.d, n = clamp(Math.round(val(d.stars, this) ?? 3), 1, 3); this.release(); this.ms.finish(n, val(d.win, this) || 'You did it!', val(d.sub, this) || ''); d.after?.(this, n);
   }
   // hand the controls back after a scripted scene
-  release() { const f = this.f; if (f.state !== 'script') return; const y = this.w.zone.void ? f.pos.y : Math.max(f.pos.y, this.w.ground(f.pos.x, f.pos.z) + 70), h = f.h; f.inAir(f.pos.x, y, f.pos.z, h); this.c.snap(); }
+  release() { const f = this.f; if (f.state !== 'script') return; if (this.gnd) { const R = f.route(this.w), p = R.pos(R.near(f.pos.x, f.pos.z).s, 0); f.drop(this.w, p.x, p.z, p.h, 14); return this.c.snap(); } const y = this.w.zone.void ? f.pos.y : Math.max(f.pos.y, this.w.ground(f.pos.x, f.pos.z) + 70), h = f.h; f.inAir(f.pos.x, y, f.pos.z, h); this.c.snap(); }
   update(dt, t) {
     this.now = t; for (const a of this.anims) a(t, dt, this); for (let i = this.todo.length - 1; i >= 0; i--) if ((this.todo[i][0] -= dt) <= 0) this.todo.splice(i, 1)[0][1](); if (this.after && (this.after -= dt) <= 0) return this.dispose(); if (this.done) return;
     if (this.i < 0) this.next(); this.t += dt; if (this.hintT > 0 && (this.hintT -= dt) <= 0) this.ui.hint(''); const s = this.step; if (s && s.update?.(this, dt, t) && s === this.step && !this.done) this.next();
@@ -36,7 +36,7 @@ export class Quest {
   help(I) { const s = this.step; if (this.w.zone.under) { const g = this.goal(); this.f.mul = g && g.distanceTo(this.f.pos) > 420 ? 1.6 : 1; } if (!s || s.help === false) return; if (s.help) return s.help(this, I); if (!this.gnd && s.goal) aimHelp(this, I, .4); }
   hit() { }
   fire(kind) { const s = this.step; return s?.fire ? s.fire(this, kind) !== false : false; }
-  end(fast) { if (this.gone) return; const s = this.step; if (!this.done) s?.stop?.(this); this.f.guide = false; this.f.mul = 1; this.ui.hint(''); this.ui.talk(null); if (!this.done) this.release(); if (fast) this.dispose(); else { this.after = 9; this.step = null; } }
+  end(fast) { if (this.gone) return; this.d.end?.(this); const s = this.step; if (!this.done) s?.stop?.(this); this.f.guide = false; this.f.mul = 1; this.ui.hint(''); this.ui.talk(null); if (!this.done) this.release(); if (fast) this.dispose(); else { this.after = 9; this.step = null; } }
   dispose() { if (this.gone) return; this.gone = true; this.d.dispose?.(this); for (const b of this.solids) b.y1 = -1e6; this.ms.g.remove(this.g); disposeTree(this.g); if (this.ms.old === this) this.ms.old = null; if (this.ms.job === this) this.ms.job = null; }
   solid(...a) { const b = this.w.solid(...a); this.solids.push(b); return b; }
   // good places: along the road for wheels and boats, along the scenic path for wings

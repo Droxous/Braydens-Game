@@ -6,10 +6,12 @@ import { zoneById } from './world/zones.js';
 import { Quest } from './quest.js';
 import { SPACE } from './space.js';
 import { SEA } from './sea.js';
+import { TRAIN } from './rail.js';
 const $ = s => document.querySelector(s);
 export const ADV = [
   { id: 'space', name: 'Space trip', say: 'Blast off to Mars and Saturn!', col: '#5b34c4', parts: SPACE },
-  { id: 'sea', name: 'Under the sea', say: 'Whales, sharks and sunken treasure!', col: '#0f8fc4', parts: SEA }
+  { id: 'sea', name: 'Under the sea', say: 'Whales, sharks and sunken treasure!', col: '#0f8fc4', parts: SEA },
+  { id: 'train', name: 'Train driver', say: 'Drive four real trains! Choo choo!', col: '#c9402a', parts: TRAIN }
 ];
 export const partKey = (a, p) => `${a.id}:${p.id}`;
 export const partOf = key => { for (const a of ADV) { const i = a.parts.findIndex(p => partKey(a, p) === key); if (i >= 0) return [a, i]; } return null; };
