@@ -13,13 +13,14 @@ import { input, setHold } from './input.js';
 import { jobFor, rank } from './jobs.js';
 import { Shop } from './shop.js';
 import { Adventures } from './adventures.js';
+import { Passport } from './passport.js';
 import { face, NAMES, VOICE } from './faces.js';
 import { Daily } from './today.js';
 import { Me } from './me.js';
 import { makePilot } from './walk.js';
 import { feast, FEASTS } from './things.js';
 export const $ = s => document.querySelector(s); const $$ = s => [...document.querySelectorAll(s)];
-export const ACT = { gift: ['gift', 'Gift'], rocket: ['rocket', 'Fireworks'], star: ['star', 'Star'], party: ['party', 'Party'], water: ['water', 'Water'], beam: ['beam', 'Beam'], fire: ['fire', 'Fire'], siren: ['siren', 'Siren'], horn: ['horn', 'Honk'], spray: ['water', 'Spray'], cannon: ['cannon', 'Cannon'], quack: ['duck', 'Quack'], call: ['talk', 'Call'], toot: ['horn', 'Horn'], roar: ['talk', 'Roar!'], buzz: ['talk', 'Buzz!'], sing: ['talk', 'Sing!'], boost: ['boom', 'Drop!'], chute: ['chute', 'Open!'], whistle: ['horn', 'Whistle'], jump: ['jump', 'Jump'], snap: ['photo', 'Click!'], smoke: ['smoke', 'Smoke'], next: ['next', 'Next'], color: ['brush', 'Color'], wave: ['hand', 'Wave'], talk: ['talk', 'Talk'], swing: ['wreck', 'Swing'], dig: ['shovel', 'Dig'], blade: ['next', 'Blade'], straw: ['star', 'Straw'], drum: ['drum', 'Boom!'], pie: ['pizza', 'Pie!'], boo: ['hand', 'Boo!'] };
+export const ACT = { gift: ['gift', 'Gift'], rocket: ['rocket', 'Fireworks'], star: ['star', 'Star'], party: ['party', 'Party'], water: ['water', 'Water'], beam: ['beam', 'Beam'], fire: ['fire', 'Fire'], siren: ['siren', 'Siren'], horn: ['horn', 'Honk'], spray: ['water', 'Spray'], cannon: ['cannon', 'Cannon'], quack: ['duck', 'Quack'], call: ['talk', 'Call'], toot: ['horn', 'Horn'], roar: ['talk', 'Roar!'], buzz: ['talk', 'Buzz!'], sing: ['talk', 'Sing!'], boost: ['boom', 'Drop!'], chute: ['chute', 'Open!'], whistle: ['horn', 'Whistle'], jump: ['jump', 'Jump'], snap: ['photo', 'Click!'], smoke: ['smoke', 'Smoke'], next: ['next', 'Next'], color: ['brush', 'Color'], wave: ['hand', 'Wave'], talk: ['talk', 'Talk'], rang: ['rang', 'Throw'], swing: ['wreck', 'Swing'], dig: ['shovel', 'Dig'], blade: ['next', 'Blade'], straw: ['star', 'Straw'], drum: ['drum', 'Boom!'], pie: ['pizza', 'Pie!'], boo: ['hand', 'Boo!'] };
 const WORD = { air: 'plane', car: 'car', boat: 'boat' };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // iPads close a page's full-screen mode on any downward swipe, and flying is all swipes. So there the game never uses it:
@@ -43,7 +44,7 @@ export class UI {
     for (const id of ['#plist', '#zlist', '#cats', '#alist']) { const l = $(id); let d = null; l.addEventListener('wheel', e => { l.scrollLeft += e.deltaY + e.deltaX; }, { passive: true }); l.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') d = { x: e.clientX, s: l.scrollLeft, m: false }; }); addEventListener('pointermove', e => { if (!d) return; const q = e.clientX - d.x; if (Math.abs(q) > 6) { d.m = true; l.style.scrollBehavior = 'auto'; } if (d.m) l.scrollLeft = d.s - q; }); addEventListener('pointerup', () => { if (d?.m) { l.dataset.drag = 1; setTimeout(() => delete l.dataset.drag, 30); } d = null; l.style.scrollBehavior = ''; }); }
     // two players need a big screen and real keys or controllers, so tablets and phones don't show it
     $('#b-two').hidden = IPAD || !matchMedia('(any-pointer:fine)').matches || Math.max(screen.width, innerWidth) < 900;
-    this.me = new Me(this, makePilot); tap('#bm-me', () => { this.close(true); this.me.open(); }); tap('#me-ok', () => { const f = this.me.done; this.me.done = null; this.close(true); f?.(); }); tap('#b-a-lic', () => on.license()); tap('#lic-me', () => { this.close(true); this.me.open(() => on.license()); }); tap('#lic-ok', () => this.close(true)); $('#a-g').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sfx.tap(); this.adv.group(b.dataset.g); } }); this.day = new Daily(this); this.buildHangar(); this.buildMap(); this.buildSettings(); this.stars(save.stars);
+    this.me = new Me(this, makePilot); tap('#bm-me', () => { this.close(true); this.me.open(); }); tap('#me-ok', () => { const f = this.me.done; this.me.done = null; this.close(true); f?.(); }); this.pass = new Passport(this, on.face); tap('#b-a-lic', () => this.adv.a.id === 'world' ? this.pass.open() : on.license()); tap('#lic-me', () => { this.close(true); this.me.open(() => on.license()); }); tap('#lic-ok', () => this.close(true)); $('#a-g').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sfx.tap(); this.adv.group(b.dataset.g); } }); this.day = new Daily(this); this.buildHangar(); this.buildMap(); this.buildSettings(); this.stars(save.stars);
   }
   logo() {
     const n = possessive(save.name || 'Pilot'); const t = (x, sz, id, fill, sw) => [`fill="#0b2a6b" stroke="#0b2a6b" stroke-width="${sw}"`, `fill="${fill}"`].map(a => `<text font-size="${sz}" letter-spacing="3" ${a}><textPath href="#${id}" startOffset="50%">${x}</textPath></text>`).join(''); const F = FEASTS[feast()]; $('#logo').innerHTML = `<svg viewBox="0 0 900 ${F ? 532 : 455}" role="img" aria-label="${esc(n)} Sky Adventure"><defs><path id="arc1" d="M70 318Q450 174 830 318"/><path id="arc2" d="M40 446Q450 306 860 446"/></defs>
@@ -135,9 +136,9 @@ export class UI {
   // arrows, Enter and game controllers in the menus
   nav(d) {
     if (this.scr === 'build' && !this.modal) return this.on.buildKey(d); if (!/^(left|right|up|down|ok|back)$/.test(d)) return;
-    const kf = $('#ui'); if (this.modal) { if (this.modal === 'over' && performance.now() - this.openT < 900) return; if (this.modal === 'today') return this.day.key(d); if (d === 'back') return this.modal === 'over' ? this.on.over() : this.modal === 'pause' ? this.on.resume() : (sfx.tap(), this.close()); return this.walk(`#${this.modal} button, #${this.modal} input`, d); }
+    const kf = $('#ui'); if (this.modal) { if (this.modal === 'over' && performance.now() - this.openT < 900) return; if (this.modal === 'today') return this.day.key(d); if (d === 'back' && this.modal === 'pass') return $('#pass-ok').click(); if (d === 'back') return this.modal === 'over' ? this.on.over() : this.modal === 'pause' ? this.on.resume() : (sfx.tap(), this.close()); return this.walk(`#${this.modal} button, #${this.modal} input`, d); }
     if (this.asking) return d === 'back' ? this.on.action('pause') : this.walk('#quiz button', d);
-    if (this.scr === 'tower') return this.on.towerKey(d); if (this.scr === 'bye') return d === 'ok' && $('#bye-g').click();
+    if (this.scr === 'trip') return d === 'ok' && $('#trip').click(); if (this.scr === 'tower') return this.on.towerKey(d); if (this.scr === 'bye') return d === 'ok' && $('#bye-g').click();
     if (this.scr === 'two') return d === 'back' ? $('#b-2-back').click() : this.walk('#two button', d);
     if (this.shopOn && this.scr === 'hangar') return d === 'back' ? $('#b-done').click() : this.walk('#shop button', d);
     if (this.makeOn && this.scr === 'hangar') return d === 'back' ? $('#b-h-back').click() : this.walk('#maker button', d);

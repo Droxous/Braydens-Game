@@ -27,7 +27,7 @@ addPics({
 
 /* ---------- helpers ---------- */
 // a smaller animal of the same kind, that flaps, walks or swims by itself
-function kid(q, id, s, name = ' ') {
+export function kid(q, id, s, name = ' ') {
   const pl = makePlane(planeById(id), { name }), g = new THREE.Group(), last = v3(0, 0, 0), ph = Math.random() * 9; pl.group.position.y = -pl.belly; pl.lights.forEach(l => { l.visible = false; }); pl.extra && (pl.extra.visible = false); g.add(pl.group); g.scale.setScalar(s); q.add(g); let t1 = 0;
   q.anim((t, dt) => { if (!g.visible) return; const v = Math.min(120, last.distanceTo(g.position) / Math.max(dt, .001)); last.copy(g.position); t1 += dt; if (pl.flap.length) { pl.fl = (pl.fl || 0) + dt * 8; pl.flap.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * Math.sin(pl.fl + ph) * .42; }); } for (const w of pl.wheels || []) w.a.rotation.x -= v * dt / ((pl.scale || 1) * s) / w.r; pl.tick?.(t1 + ph); }); g.pl = pl; return g;
 }
